@@ -51,8 +51,9 @@ app.use('/api/interview', interviewRouter);
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   logger.error(`${err.message} - ${req.method} ${req.originalUrl}`);
+  const isMulterCode = typeof err.code === 'string' && err.code.startsWith('LIMIT_');
   const status = err.code === 'LIMIT_FILE_SIZE' || err.code === 'LIMIT_FIELD_VALUE' ? 413 :
-    err.code?.startsWith('LIMIT_') ? 400 :
+    isMulterCode ? 400 :
     Number.isInteger(err.status) ? err.status : 500;
   res.status(status).json({ message: status >= 500 ? 'Internal Server Error' : err.message });
 });
