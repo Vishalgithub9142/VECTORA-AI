@@ -1,437 +1,372 @@
-import React, { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router'
 import { useInterview } from '../hooks/useInterview.js'
-import { useNavigate, useParams } from 'react-router'
+import AppShell from '../../../shared/layout/AppShell.jsx'
+import Badge from '../../../shared/ui/Badge.jsx'
+import Button from '../../../shared/ui/Button.jsx'
+import EmptyState from '../../../shared/ui/EmptyState.jsx'
+import ScoreRing from '../../../shared/ui/ScoreRing.jsx'
+import Skeleton from '../../../shared/ui/Skeleton.jsx'
+import QuestionCard from '../components/QuestionCard.jsx'
+import RoadmapDay from '../components/RoadmapDay.jsx'
+import SkillGapList from '../components/SkillGapList.jsx'
+import { cn } from '../../../shared/lib/cn'
+import { formatDate, formatRelativeDate } from '../../../shared/lib/format.js'
 
-// ─────────────────────────────────────────────
-// Icons
-// ─────────────────────────────────────────────
-
-const ChevronIcon = ({ open }) => (
-  <svg
-    className="w-4 h-4 shrink-0 transition-transform duration-300"
-    style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', color: '#6b7fa3' }}
-    fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+const BrainIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
+    <path d="M9.5 3.5a3 3 0 0 0-3 3v.6A3 3 0 0 0 5 10a3 3 0 0 0 1.2 2.4A3 3 0 0 0 5.5 14a3 3 0 0 0 1.6 2.7A3 3 0 0 0 9.5 20.5c1 0 2-.5 2.5-1.3V4.8c-.5-.8-1.5-1.3-2.5-1.3Z" strokeLinejoin="round" />
+    <path d="M14.5 3.5a3 3 0 0 1 3 3v.6A3 3 0 0 1 19 10a3 3 0 0 1-1.2 2.4A3 3 0 0 1 18.5 14a3 3 0 0 1-1.6 2.7 3 3 0 0 1-2.4 3.8c-1 0-2-.5-2.5-1.3V4.8c.5-.8 1.5-1.3 2.5-1.3Z" strokeLinejoin="round" />
   </svg>
 )
 
-const BrainIcon = () => (
-  <svg className="w-5 h-5" style={{ color: '#e0407b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+const PersonIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
+    <path d="M17 20h4v-1.5a3 3 0 0 0-2.2-2.9M13 20H3v-1.5a3 3 0 0 1 2.2-2.9M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M16 4.2a4 4 0 0 1 0 7.6M21 20v-1.5a3 3 0 0 0-2-2.8M8 4.2a4 4 0 0 0 0 7.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
-const PersonIcon = () => (
-  <svg className="w-5 h-5" style={{ color: '#e0407b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+const RouteIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
+    <circle cx="6" cy="18" r="2.5" />
+    <circle cx="18" cy="6" r="2.5" />
+    <path d="M8.5 18H15a3.5 3.5 0 0 0 0-7h-6a3.5 3.5 0 0 1 0-7h1" strokeLinecap="round" strokeDasharray="3 3" />
   </svg>
 )
 
-const MapIcon = () => (
-  <svg className="w-5 h-5" style={{ color: '#e0407b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+const DownloadIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
+    <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
-const AlertIcon = () => (
-  <svg className="w-4 h-4 shrink-0" style={{ color: '#f59e0b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-  </svg>
-)
+const TABS = [
+  { id: 'technical', label: 'Technical', icon: BrainIcon, key: 'technicalQuestion' },
+  { id: 'behavioural', label: 'Behavioural', icon: PersonIcon, key: 'behaviouralQuestion' },
+  { id: 'roadmap', label: 'Roadmap', icon: RouteIcon, key: 'preparationPlan' },
+]
 
-const CheckIcon = () => (
-  <svg className="w-4 h-4 shrink-0 mt-0.5" style={{ color: '#22c55e' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-  </svg>
-)
-
-// ─────────────────────────────────────────────
-// Severity styles
-// ─────────────────────────────────────────────
-
-const severityStyle = {
-  high: { bg: 'rgba(239,68,68,0.12)', border: 'rgba(239,68,68,0.35)', color: '#f87171', label: 'HIGH' },
-  medium: { bg: 'rgba(245,158,11,0.12)', border: 'rgba(245,158,11,0.35)', color: '#fbbf24', label: 'MED' },
-  low: { bg: 'rgba(34,197,94,0.12)', border: 'rgba(34,197,94,0.35)', color: '#4ade80', label: 'LOW' },
+function verdictFor(score) {
+  if (score >= 75) return { label: 'Strong match', tone: 'success' }
+  if (score >= 50) return { label: 'Moderate match', tone: 'warning' }
+  return { label: 'Needs work', tone: 'danger' }
 }
 
-// ─────────────────────────────────────────────
-// Q&A Accordion Card
-// ─────────────────────────────────────────────
-
-const QuestionCard = ({ index, question, intention, answer }) => {
-  const [open, setOpen] = useState(false)
-
-  return (
-    <div
-      className="rounded-xl overflow-hidden transition-all duration-200"
-      style={{ backgroundColor: '#1a2035', border: `1px solid ${open ? 'rgba(224,64,123,0.4)' : '#2a3450'}` }}
-    >
-      <button
-        id={`question-card-${index}`}
-        onClick={() => setOpen(v => !v)}
-        className="w-full flex items-start gap-3 p-4 text-left cursor-pointer"
-      >
-        <span
-          className="text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5"
-          style={{ backgroundColor: 'rgba(224,64,123,0.15)', color: '#e0407b', border: '1px solid rgba(224,64,123,0.35)' }}
-        >
-          Q{index + 1}
-        </span>
-        <p className="text-sm font-medium leading-relaxed flex-1" style={{ color: '#c9d1e0' }}>
-          {question}
-        </p>
-        <ChevronIcon open={open} />
-      </button>
-
-      {open && (
-        <div className="px-4 pb-4 flex flex-col gap-3">
-          <div
-            className="rounded-lg p-3 flex items-start gap-2.5"
-            style={{ backgroundColor: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)' }}
-          >
-            <AlertIcon />
-            <div>
-              <p className="text-xs font-semibold mb-1" style={{ color: '#fbbf24' }}>INTENT</p>
-              <p className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>{intention}</p>
-            </div>
-          </div>
-
-          <div
-            className="rounded-lg p-3 flex items-start gap-2.5"
-            style={{ backgroundColor: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)' }}
-          >
-            <CheckIcon />
-            <div>
-              <p className="text-xs font-semibold mb-1" style={{ color: '#4ade80' }}>MODEL ANSWER</p>
-              <p className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>{answer}</p>
-            </div>
-          </div>
+const InterviewSkeleton = () => (
+  <div>
+    <Skeleton className="h-3 w-24" />
+    <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-4">
+        <Skeleton className="h-[58px] w-[58px] rounded-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-56 sm:w-80" />
+          <Skeleton className="h-3 w-40" />
         </div>
-      )}
+      </div>
+      <Skeleton className="h-10 w-full rounded-xl sm:w-40" />
     </div>
-  )
-}
 
-// ─────────────────────────────────────────────
-// Preparation Day Card
-// ─────────────────────────────────────────────
-
-const DayCard = ({ day, focus, tasks }) => (
-  <div className="rounded-xl p-5" style={{ backgroundColor: '#1a2035', border: '1px solid #2a3450' }}>
-    <div className="flex items-center gap-3 mb-4">
-      <span
-        className="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"
-        style={{ background: 'linear-gradient(135deg, #e0407b 0%, #c02060 100%)', color: '#fff' }}
-      >
-        DAY {day}
-      </span>
-      <h3 className="text-sm font-semibold" style={{ color: '#c9d1e0' }}>{focus}</h3>
+    <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="card overflow-hidden">
+        <div className="flex gap-2 border-b border-line px-3 py-2.5">
+          <Skeleton className="h-9 w-28" />
+          <Skeleton className="h-9 w-28" />
+          <Skeleton className="h-9 w-24" />
+        </div>
+        <div className="space-y-3 p-4">
+          {[0, 1, 2, 3].map((item) => (
+            <Skeleton key={item} className="h-14 w-full" />
+          ))}
+        </div>
+      </div>
+      <div className="space-y-4">
+        <Skeleton className="h-56 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </div>
     </div>
-    <ul className="flex flex-col gap-2.5">
-      {tasks.map((task, i) => (
-        <li key={i} className="flex items-start gap-2.5">
-          <span
-            className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold mt-0.5"
-            style={{ backgroundColor: 'rgba(224,64,123,0.15)', color: '#e0407b', border: '1px solid rgba(224,64,123,0.3)' }}
-          >
-            {i + 1}
-          </span>
-          <p className="text-xs leading-relaxed" style={{ color: '#8b9fc5' }}>{task}</p>
-        </li>
-      ))}
-    </ul>
   </div>
 )
 
-// ─────────────────────────────────────────────
-// Match Score Ring
-// ─────────────────────────────────────────────
-
-const MatchScoreRing = ({ score }) => {
-  const radius = 28
-  const circumference = 2 * Math.PI * radius
-  const dashOffset = circumference - (score / 100) * circumference
-  const color = score >= 75 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444'
-
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: 72, height: 72 }}>
-      <svg width="72" height="72" style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx="36" cy="36" r={radius} fill="none" stroke="#1e2840" strokeWidth="5" />
-        <circle
-          cx="36" cy="36" r={radius} fill="none"
-          stroke={color} strokeWidth="5"
-          strokeDasharray={circumference}
-          strokeDashoffset={dashOffset}
-          strokeLinecap="round"
-          style={{ transition: 'stroke-dashoffset 1s ease' }}
-        />
-      </svg>
-      <span className="absolute text-sm font-bold" style={{ color }}>{score}%</span>
-    </div>
-  )
-}
-
-// ─────────────────────────────────────────────
-// Placeholder data — replace with API response
-// ─────────────────────────────────────────────
-
-
-
-const TABS = [
-  { id: 'technical',   label: 'Technical Questions',  icon: BrainIcon },
-  { id: 'behavioural', label: 'Behavioral Questions', icon: PersonIcon },
-  { id: 'roadmap',     label: 'Road Map',              icon: MapIcon },
-]
-
-// ─────────────────────────────────────────────
-// Main Page
-// ─────────────────────────────────────────────
-
 const Interview = () => {
-  const [activeTab, setActiveTab] = useState('technical')
-  const { report, loading, getReportById, getResumePdf } = useInterview()
+  const { report, loading, error, downloading, getResumePdf, getReportById } = useInterview()
   const { interviewId } = useParams()
+  const [activeTab, setActiveTab] = useState('technical')
+  const [openQuestions, setOpenQuestions] = useState(() => new Set())
 
+  const technical = report?.technicalQuestion ?? []
+  const behavioural = report?.behaviouralQuestion ?? []
+  const roadmap = report?.preparationPlan ?? []
+  const gaps = report?.skillGap ?? []
 
+  const counts = useMemo(
+    () => ({ technical: technical.length, behavioural: behavioural.length, roadmap: roadmap.length }),
+    [technical.length, behavioural.length, roadmap.length]
+  )
 
-  
+  const toggleQuestion = useCallback((key) => {
+    setOpenQuestions((current) => {
+      const next = new Set(current)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }, [])
 
-  if (loading || !report) {
+  const activeQuestions = activeTab === 'technical' ? technical : activeTab === 'behavioural' ? behavioural : []
+
+  const allOpen = activeQuestions.length > 0 && activeQuestions.every((_, index) => openQuestions.has(`${activeTab}-${index}`))
+
+  const toggleAll = () => {
+    const keys = activeQuestions.map((_, index) => `${activeTab}-${index}`)
+    setOpenQuestions((current) => {
+      const next = new Set(current)
+      if (allOpen) keys.forEach((key) => next.delete(key))
+      else keys.forEach((key) => next.add(key))
+      return next
+    })
+  }
+
+  const onTabKeyDown = (event) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    const index = TABS.findIndex((tab) => tab.id === activeTab)
+    const offset = event.key === 'ArrowRight' ? 1 : TABS.length - 1
+    const nextTab = TABS[(index + offset) % TABS.length]
+    setActiveTab(nextTab.id)
+    document.getElementById(`tab-${nextTab.id}`)?.focus()
+  }
+
+  if (loading) {
     return (
-      <main
-        className="min-h-screen w-full flex items-center justify-center"
-        style={{ backgroundColor: '#0d1117', fontFamily: "'Inter', sans-serif" }}
-      >
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-10 h-10 rounded-full border-4 border-t-transparent animate-spin"
-            style={{ borderColor: 'rgba(224,64,123,0.3)', borderTopColor: '#e0407b' }}
-          />
-          <p className="text-sm" style={{ color: '#6b7fa3' }}>Loading your interview strategy…</p>
-        </div>
-      </main>
+      <AppShell>
+        <InterviewSkeleton />
+      </AppShell>
     )
   }
 
-  return (
-    <main
-      className="min-h-screen w-full flex flex-col"
-      style={{ backgroundColor: '#0d1117', fontFamily: "'Inter', sans-serif" }}
-    >
-
-
-      {/* ── Header ── */}
-      <section className="text-center pt-10 pb-6 px-4">
-        <div className="flex items-center justify-center gap-4 mb-1">
-          <MatchScoreRing score={report.matchScore} />
-          <div className="text-left">
-            <p className="text-white font-semibold text-lg">Interview Strategy</p>
-            <p className="text-sm" style={{ color: '#6b7fa3' }}>
-              AI-generated plan based on your profile &amp; job description
-            </p>
+  if (error || !report) {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-lg py-16 text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-line-strong bg-surface-2 text-brand">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7.5V13M12 16.5v.3" strokeLinecap="round" />
+            </svg>
+          </span>
+          <h1 className="mt-5 text-xl font-bold text-white">This plan isn&apos;t available</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {error || 'The report could not be found. It may have been deleted, or it belongs to another account.'}
+          </p>
+          <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
+            <Button variant="secondary" onClick={() => getReportById(interviewId)}>
+              Try again
+            </Button>
+            <Link
+              to="/home"
+              className="inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-ink"
+            >
+              Back to dashboard
+            </Link>
           </div>
         </div>
-      </section>
+      </AppShell>
+    )
+  }
 
-      {/* ── 3-column layout ── */}
-      <div className="flex-1 flex items-start justify-center px-4 pb-10">
-        <div
-          className="w-full max-w-7xl rounded-2xl overflow-hidden"
-          style={{ backgroundColor: '#161b27', border: '1px solid #1e2840' }}
+  const score = Math.max(0, Math.min(100, Number(report.matchScore) || 0))
+  const verdict = verdictFor(score)
+  const countFor = (id) => (id === 'roadmap' ? `${counts.roadmap}d` : counts[id])
+
+  return (
+    <AppShell>
+      <Link
+        to="/home"
+        className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-faint transition-colors hover:text-ink"
+      >
+        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M11 5 6 10l5 5M6 10h9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        All plans
+      </Link>
+
+      <header className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-start gap-4">
+            <ScoreRing score={score} size={58} stroke={5} className="shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl">
+                {report.title || 'Interview strategy'}
+              </h1>
+              <p className="mt-1 text-xs text-muted" title={formatDate(report.createdAt)}>
+                {report.createdAt
+                  ? `Generated ${formatRelativeDate(report.createdAt)} · ${formatDate(report.createdAt)}`
+                  : 'Generated just now'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Badge tone={verdict.tone}>{verdict.label}</Badge>
+            <Badge>{counts.technical} technical</Badge>
+            <Badge>{counts.behavioural} behavioural</Badge>
+            <Badge>{counts.roadmap}-day plan</Badge>
+          </div>
+        </div>
+
+        <Button
+          onClick={() => getResumePdf(interviewId)}
+          loading={downloading}
+          icon={DownloadIcon}
+          className="w-full shrink-0 sm:w-auto"
         >
-          <div className="flex" style={{ minHeight: '600px' }}>
+          {downloading ? 'Preparing PDF…' : 'Download resume'}
+        </Button>
+      </header>
 
-            {/* ════ LEFT — Navigation ════ */}
-            <div
-              className="flex flex-col p-5 gap-1.5 shrink-0"
-              style={{ width: '220px', borderRight: '1px solid #1e2840' }}
-            >
-              <p
-                className="text-xs font-bold mb-3"
-                style={{ color: '#455070', letterSpacing: '0.1em' }}
-              >
-                SECTIONS
-              </p>
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* ── Questions / roadmap ── */}
+        <div className="card overflow-hidden">
+          <div role="tablist" aria-label="Interview strategy sections" className="flex gap-1 overflow-x-auto border-b border-line px-2">
+            {TABS.map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id
 
-
-              {TABS.map(({ id, label, icon: Icon }) => {
-                const isActive = activeTab === id
-                return (
-                  <button
-                    key={id}
-                    id={`tab-${id}`}
-                    onClick={() => setActiveTab(id)}
-                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition-all duration-200 cursor-pointer"
-                    style={
-                      isActive
-                        ? { background: 'rgba(224,64,123,0.12)', border: '1px solid rgba(224,64,123,0.35)', color: '#e0407b' }
-                        : { background: 'transparent', border: '1px solid transparent', color: '#6b7fa3' }
-                    }
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${id}`}
+                  aria-selected={active}
+                  aria-controls={`panel-${id}`}
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => setActiveTab(id)}
+                  onKeyDown={onTabKeyDown}
+                  className={cn(
+                    'relative flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-medium transition-colors',
+                    active ? 'border-brand text-ink' : 'border-transparent text-faint hover:text-muted'
+                  )}
+                >
+                  <Icon className={cn('h-4 w-4', active ? 'text-brand' : 'text-faint')} />
+                  {label}
+                  <span
+                    className={cn(
+                      'rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+                      active ? 'bg-brand/15 text-brand-soft' : 'bg-white/5 text-faint'
+                    )}
                   >
-                    <Icon />
-                    {label}
-                  </button>
-                )
-              })}
+                    {countFor(id)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
 
-              <div className="flex-1" />
-
-              {/* Download Resume button */}
-              <button
-                id="download-resume-btn"
-                onClick={() => getResumePdf(interviewId)}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-semibold text-sm text-white transition-all duration-200 active:scale-95 cursor-pointer mb-2"
-                style={{ background: 'linear-gradient(135deg, #e0407b 0%, #c02060 100%)', boxShadow: '0 4px 16px rgba(224,64,123,0.35)' }}
-              >
-                <svg width="15" height="15" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M10.6144 17.7956 11.492 15.7854C12.2731 13.9966 13.6789 12.5726 15.4325 11.7942L17.8482 10.7219C18.6162 10.381 18.6162 9.26368 17.8482 8.92277L15.5079 7.88394C13.7092 7.08552 12.2782 5.60881 11.5105 3.75894L10.6215 1.61673C10.2916.821765 9.19319.821767 8.8633 1.61673L7.97427 3.75892C7.20657 5.60881 5.77553 7.08552 3.97685 7.88394L1.63658 8.92277C.868537 9.26368.868536 10.381 1.63658 10.7219L4.0523 11.7942C5.80589 12.5726 7.21171 13.9966 7.99275 15.7854L8.8704 17.7956C9.20776 18.5682 10.277 18.5682 10.6144 17.7956ZM19.4014 22.6899 19.6482 22.1242C20.0882 21.1156 20.8807 20.3125 21.8695 19.8732L22.6299 19.5353C23.0412 19.3526 23.0412 18.7549 22.6299 18.5722L21.9121 18.2532C20.8978 17.8026 20.0911 16.9698 19.6586 15.9269L19.4052 15.3156C19.2285 14.8896 18.6395 14.8896 18.4628 15.3156L18.2094 15.9269C17.777 16.9698 16.9703 17.8026 15.956 18.2532L15.2381 18.5722C14.8269 18.7549 14.8269 19.3526 15.2381 19.5353L15.9985 19.8732C16.9874 20.3125 17.7798 21.1156 18.2198 22.1242L18.4667 22.6899C18.6473 23.104 19.2207 23.104 19.4014 22.6899Z" />
-                </svg>
-                Download Resume
-              </button>
-
-              {/* Status pill */}
-              <div
-                className="rounded-xl p-3 flex items-center gap-2"
-                style={{ backgroundColor: '#1a2035', border: '1px solid #2a3450' }}
-              >
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: '#22c55e', boxShadow: '0 0 6px #22c55e' }}
-                />
-                <span className="text-xs" style={{ color: '#6b7fa3' }}>AI Strategy Ready</span>
-              </div>
-            </div>
-
-            {/* ════ CENTER — Content ════ */}
-            <div
-              className="flex-1 p-7 overflow-y-auto"
-              style={{ maxHeight: '80vh' }}
-            >
-              {activeTab === 'technical' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <BrainIcon />
-                    <h2 className="text-white font-semibold text-base">Technical Questions</h2>
-                    <span
-                      className="text-xs font-bold px-2.5 py-0.5 rounded ml-1"
-                      style={{ backgroundColor: 'rgba(224,64,123,0.15)', color: '#e0407b', border: '1px solid rgba(224,64,123,0.35)' }}
+          <div
+            role="tabpanel"
+            id={`panel-${activeTab}`}
+            aria-labelledby={`tab-${activeTab}`}
+            className="p-4 sm:p-5"
+          >
+            {activeTab !== 'roadmap' ? (
+              <>
+                <div className="mb-3.5 flex items-center justify-between gap-3">
+                  <p className="text-[11px] text-faint">
+                    {activeQuestions.length} question{activeQuestions.length === 1 ? '' : 's'} · tap to reveal the intent and model answer
+                  </p>
+                  {activeQuestions.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={toggleAll}
+                      className="shrink-0 text-[11px] font-medium text-faint transition-colors hover:text-ink"
                     >
-                      {report.technicalQuestion.length}
-                    </span>
-                  </div>
-                  {report.technicalQuestion.map((q, i) => (
-                    <QuestionCard key={i} index={i} question={q.question} intention={q.intention} answer={q.answer} />
-                  ))}
+                      {allOpen ? 'Collapse all' : 'Expand all'}
+                    </button>
+                  )}
                 </div>
-              )}
 
-              {activeTab === 'behavioural' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <PersonIcon />
-                    <h2 className="text-white font-semibold text-base">Behavioral Questions</h2>
-                    <span
-                      className="text-xs font-bold px-2.5 py-0.5 rounded ml-1"
-                      style={{ backgroundColor: 'rgba(224,64,123,0.15)', color: '#e0407b', border: '1px solid rgba(224,64,123,0.35)' }}
-                    >
-                      {report.behaviouralQuestion.length}
-                    </span>
+                {activeQuestions.length === 0 ? (
+                  <EmptyState
+                    icon={<BrainIcon className="h-5 w-5" />}
+                    title="No questions in this section"
+                    description="This part of the strategy came back empty. Regenerate the plan with a more detailed job description."
+                  />
+                ) : (
+                  <div className="flex flex-col gap-2.5">
+                    {activeQuestions.map((question, index) => {
+                      const key = `${activeTab}-${index}`
+
+                      return (
+                        <QuestionCard
+                          key={key}
+                          domId={`${activeTab}-q${index}`}
+                          index={index}
+                          question={question.question}
+                          intention={question.intention}
+                          answer={question.answer}
+                          open={openQuestions.has(key)}
+                          onToggle={() => toggleQuestion(key)}
+                        />
+                      )
+                    })}
                   </div>
-                  {report.behaviouralQuestion.map((q, i) => (
-                    <QuestionCard key={i} index={i} question={q.question} intention={q.intention} answer={q.answer} />
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 'roadmap' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <MapIcon />
-                    <h2 className="text-white font-semibold text-base">Preparation Road Map</h2>
-                    <span
-                      className="text-xs font-bold px-2.5 py-0.5 rounded ml-1"
-                      style={{ backgroundColor: 'rgba(224,64,123,0.15)', color: '#e0407b', border: '1px solid rgba(224,64,123,0.35)' }}
-                    >
-                      {report.preparationPlan.length} DAYS
-                    </span>
-                  </div>
-                  {report.preparationPlan.map((d) => (
-                    <DayCard key={d.day} day={d.day} focus={d.focus} tasks={d.task} />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* ════ RIGHT — Skill Gaps ════ */}
-            <div
-              className="flex flex-col p-5 shrink-0"
-              style={{ width: '240px', borderLeft: '1px solid #1e2840' }}
-            >
-              <p
-                className="text-xs font-bold mb-4"
-                style={{ color: '#455070', letterSpacing: '0.1em' }}
-              >
-                SKILL GAPS
-              </p>
-
-              <div className="flex flex-col gap-2">
-                {report.skillGap.map((gap) => {
-                  const s = severityStyle[gap.severity] || severityStyle.low
-                  return (
-                    <div
-                      key={gap.skill}
-                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5"
-                      style={{ backgroundColor: s.bg, border: `1px solid ${s.border}` }}
-                    >
-                      <span className="text-xs font-medium leading-snug" style={{ color: '#c9d1e0' }}>
-                        {gap.skill}
-                      </span>
-                      <span
-                        className="text-xs font-bold shrink-0 px-1.5 py-0.5 rounded"
-                        style={{ color: s.color, backgroundColor: 'rgba(0,0,0,0.25)' }}
-                      >
-                        {s.label}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-
-              {/* Severity legend */}
-              <div className="flex-1" />
-              <div
-                className="rounded-xl p-3 flex flex-col gap-1.5"
-                style={{ backgroundColor: '#1a2035', border: '1px solid #2a3450' }}
-              >
-                <p className="text-xs font-semibold mb-1" style={{ color: '#6b7fa3' }}>SEVERITY</p>
-                {[
-                  { label: 'High', color: '#f87171' },
-                  { label: 'Medium', color: '#fbbf24' },
-                  { label: 'Low', color: '#4ade80' },
-                ].map(({ label, color }) => (
-                  <div key={label} className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                    <span className="text-xs" style={{ color: '#6b7fa3' }}>{label} priority</span>
-                  </div>
+                )}
+              </>
+            ) : roadmap.length === 0 ? (
+              <EmptyState
+                icon={<RouteIcon className="h-5 w-5" />}
+                title="No roadmap yet"
+                description="The preparation plan is generated alongside your questions. Try regenerating the report."
+              />
+            ) : (
+              <div>
+                {roadmap.map((entry, index) => (
+                  <RoadmapDay
+                    key={`${entry.day}-${index}`}
+                    day={entry.day}
+                    focus={entry.focus}
+                    tasks={entry.task ?? []}
+                    last={index === roadmap.length - 1}
+                  />
                 ))}
               </div>
-            </div>
-
+            )}
           </div>
         </div>
-      </div>
 
-      {/* ── Footer ── */}
-      <footer className="pb-6 flex justify-center gap-8">
-        {['Privacy Policy', 'Terms of Service', 'Help Center'].map((link) => (
-          <a key={link} href="#" className="text-xs transition-colors" style={{ color: '#455070' }}>
-            {link}
-          </a>
-        ))}
-      </footer>
-    </main>
+        {/* ── Sidebar ── */}
+        <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="card p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-ink">Skill gaps</h2>
+              <span className="rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-faint">
+                {gaps.length}
+              </span>
+            </div>
+
+            <SkillGapList gaps={gaps} />
+          </div>
+
+          <div className="rounded-2xl border border-brand/25 bg-linear-to-b from-brand/10 to-accent/[0.06] p-5">
+            <h2 className="text-sm font-semibold text-ink">Next step</h2>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+              Generate a resume rewritten for this role — ATS-friendly and ready to send.
+            </p>
+            <Button
+              variant="secondary"
+              onClick={() => getResumePdf(interviewId)}
+              loading={downloading}
+              icon={DownloadIcon}
+              className="mt-4 w-full"
+            >
+              {downloading ? 'Preparing PDF…' : 'Download tailored resume'}
+            </Button>
+            <p className="mt-2.5 text-center text-[11px] text-faint">Takes about 20–30 seconds.</p>
+          </div>
+        </aside>
+      </div>
+    </AppShell>
   )
 }
 

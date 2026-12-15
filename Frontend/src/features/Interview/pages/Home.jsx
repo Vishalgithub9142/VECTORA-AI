@@ -1,368 +1,360 @@
-import React, { useState, useRef } from 'react'
-import { useInterview } from '../hooks/useInterview.js'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useInterview } from '../hooks/useInterview.js'
+import { useAuth } from '../../auth/hooks/useAuth.js'
+import AppShell from '../../../shared/layout/AppShell.jsx'
+import Badge from '../../../shared/ui/Badge.jsx'
+import Button from '../../../shared/ui/Button.jsx'
+import EmptyState from '../../../shared/ui/EmptyState.jsx'
+import Skeleton from '../../../shared/ui/Skeleton.jsx'
+import { TextAreaField } from '../../../shared/ui/FormField.jsx'
+import { formatBytes } from '../../../shared/lib/format.js'
+import ResumeDropzone from '../components/ResumeDropzone.jsx'
+import ReportCard from '../components/ReportCard.jsx'
+import GeneratingOverlay from '../components/GeneratingOverlay.jsx'
 
-// ─────────────────────────────────────────────
-// UI Layer — no state, no hooks, no API calls
-// ─────────────────────────────────────────────
+const MAX_JOB_DESCRIPTION = 20000
+const MAX_SELF_DESCRIPTION = 10000
+const MAX_RESUME_BYTES = 3 * 1024 * 1024
+
+const SparkIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2Z" />
+    <path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" opacity=".7" />
+  </svg>
+)
+
+const FormStep = ({ number, title, badge, description, children }) => (
+  <section className="flex flex-col gap-3">
+    <div className="flex items-start gap-3">
+      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-3 text-[11px] font-bold text-muted">
+        {number}
+      </span>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-sm font-semibold text-ink">{title}</h3>
+          {badge}
+        </div>
+        {description ? <p className="mt-0.5 text-xs leading-relaxed text-faint">{description}</p> : null}
+      </div>
+    </div>
+    {children}
+  </section>
+)
+
+const DELIVERABLES = [
+  { title: 'Match score', detail: 'A 0–100 read on how well you fit the role' },
+  { title: 'Question bank', detail: 'Technical and behavioural, with model answers' },
+  { title: 'Skill gap report', detail: 'Every missing requirement, ranked by severity' },
+  { title: 'Prep roadmap', detail: 'A day-by-day plan you can actually follow' },
+  { title: 'Tailored resume', detail: 'A PDF re-written for this specific role' },
+]
+
+const TIPS = [
+  'Paste the whole posting — responsibilities and requirements carry the most signal.',
+  'Keep your resume to one or two pages so the AI can read every line.',
+  'Add a short self-description for context your resume leaves out.',
+]
 
 const Home = () => {
-
-  const { loading, generateReport, reports } = useInterview()
-  const [jobDescription, setJobDescription] = useState("")
-  const [selfDescription, setSelfDescription] = useState("")
-  const resumeInputRef = useRef()
-
-
+  const { user } = useAuth()
+  const { loading, generating, reports, error, generateReport, getReports } = useInterview()
   const navigate = useNavigate()
+  const formRef = useRef(null)
 
-  const handleGenerateReport = async () => {
-    const resumeFile = resumeInputRef.current.files[0]
-    const data = await generateReport({ jobDescription, selfDescription, resumeFile })
-    
-    // Safely check if data exists before navigating
-    if (data?._id) {
-      navigate(`/interview/${data._id}`)
+  const [jobDescription, setJobDescription] = useState('')
+  const [selfDescription, setSelfDescription] = useState('')
+  const [resumeFile, setResumeFile] = useState(null)
+  const [errors, setErrors] = useState({})
+
+  const clearError = (field) => setErrors((current) => ({ ...current, [field]: undefined }))
+
+  const handleSelectFile = (file) => {
+    if (!file) return
+    const looksLikePdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
+
+    if (!looksLikePdf) {
+      setErrors((current) => ({ ...current, resume: 'Only PDF files are accepted.' }))
+      return
+    }
+    if (file.size > MAX_RESUME_BYTES) {
+      setErrors((current) => ({
+        ...current,
+        resume: `That file is ${formatBytes(file.size)} — the maximum size is 3 MB.`,
+      }))
+      return
+    }
+
+    setResumeFile(file)
+    clearError('resume')
+  }
+
+  const validate = () => {
+    const next = {}
+    const trimmed = jobDescription.trim()
+
+    if (!trimmed) next.jobDescription = 'Paste the job description you are targeting.'
+    else if (trimmed.length < 40) next.jobDescription = 'Add a little more detail — at least 40 characters.'
+    if (!resumeFile) next.resume = 'Upload your resume as a PDF to continue.'
+
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (generating) return
+
+    if (!validate()) {
+      formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
+      return
+    }
+
+    const created = await generateReport({
+      jobDescription: jobDescription.trim(),
+      selfDescription: selfDescription.trim(),
+      resumeFile,
+    })
+
+    if (created?._id) {
+      navigate(`/interview/${created._id}`)
     }
   }
 
-  if (loading) {
-    return (
-      <main className='loading-screen'>
-        <h1>Loading your interview plan...</h1>
-      </main>
-    )
-  }
+  const firstName = user?.username?.split(/[\s._-]/)[0] || 'there'
+  const showListSkeleton = loading && reports.length === 0
 
   return (
-    <main
-      className="min-h-screen w-full flex flex-col"
-      style={{ backgroundColor: '#0d1117', fontFamily: "'Inter', sans-serif" }}
-    >
+    <AppShell>
+      {generating && <GeneratingOverlay />}
 
-
-      {/* ── Page header ── */}
-      <section className="text-center pt-10 pb-6 px-4">
-        <p className="text-slate-400 text-base max-w-lg mx-auto leading-relaxed">
-          Let our AI analyze the job requirements and your unique profile to build a{' '}
-          <span className="text-white font-medium">winning strategy.</span>
-        </p>
-      </section>
-
-      {/* ── Main card ── */}
-      <div className="flex-1 flex items-start justify-center px-4 pb-10">
-        <div
-          className="w-full max-w-4xl rounded-2xl overflow-hidden"
-          style={{ backgroundColor: '#161b27', border: '1px solid #1e2840' }}
-        >
-          <div className="flex flex-col md:flex-row min-h-115">
-
-            {/* ════════ LEFT — Target Job Description ════════ */}
-            <div
-              className="flex-1 flex flex-col p-7"
-              style={{ borderRight: '1px solid #1e2840' }}
-            >
-              {/* Section header */}
-              <div className="flex items-center justify-between mb-5">
-                <div className="flex items-center gap-2">
-                  {/* briefcase icon */}
-                  <svg
-                    className="w-5 h-5"
-                    style={{ color: '#e0407b' }}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"
-                    />
-                  </svg>
-                  <h2 className="text-white font-semibold text-base">
-                    Target Job Description
-                  </h2>
-                </div>
-
-                <span
-                  className="text-xs font-bold px-2.5 py-1 rounded"
-                  style={{
-                    backgroundColor: 'rgba(224,64,123,0.15)',
-                    color: '#e0407b',
-                    border: '1px solid rgba(224,64,123,0.35)',
-                    letterSpacing: '0.07em',
-                  }}
-                >
-                  REQUIRED
-                </span>
-              </div>
-
-              {/* Textarea */}
-              <textarea
-                onChange={(e) => { setJobDescription(e.target.value) }}
-                id="jobDescription"
-                name="jobDescription"
-                placeholder="Paste the full job description here... e.g., 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'"
-                className="flex-1 w-full resize-none text-sm leading-relaxed outline-none placeholder-slate-600 rounded-lg p-4"
-                style={{
-                  backgroundColor: '#1a2035',
-                  color: '#c9d1e0',
-                  border: '1px solid #2a3450',
-                  minHeight: '280px',
-                }}
-              />
-
-              {/* Char counter */}
-              <p className="text-right text-xs mt-2" style={{ color: '#455070' }}>
-                0 / 5000 chars
-              </p>
-            </div>
-
-            {/* ════════ RIGHT — Your Profile ════════ */}
-            <div className="flex-1 flex flex-col p-7 gap-5">
-              {/* Section header */}
-              <div className="flex items-center gap-2">
-                {/* person icon */}
-                <svg
-                  className="w-5 h-5"
-                  style={{ color: '#e0407b' }}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5.121 17.804A9 9 0 1118.88 6.196M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-                <h2 className="text-white font-semibold text-base">Your Profile</h2>
-              </div>
-
-              {/* ── Resume upload ── */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-slate-300 text-sm font-medium">Upload Resume</span>
-                  <span
-                    className="text-xs font-bold px-2 py-0.5 rounded"
-                    style={{
-                      backgroundColor: 'rgba(224,64,123,0.15)',
-                      color: '#e0407b',
-                      border: '1px solid rgba(224,64,123,0.35)',
-                      letterSpacing: '0.06em',
-                    }}
-                  >
-                    BEST RESULTS
-                  </span>
-                </div>
-
-                {/* Drop zone */}
-                <button
-                  type="button"
-                  id="resumeDropzone"
-                  onClick={() => resumeInputRef.current?.click()}
-                  className="w-full flex flex-col items-center justify-center gap-2 rounded-xl py-8 transition-colors cursor-pointer"
-                  style={{
-                    backgroundColor: '#1a2035',
-                    border: '1.5px dashed #2a3a5c',
-                  }}
-                >
-                  {/* Upload cloud icon */}
-                  <svg
-                    className="w-10 h-10"
-                    style={{ color: '#e0407b' }}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.5}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 16V4m0 0L8 8m4-4l4 4M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"
-                    />
-                  </svg>
-                  <p className="text-slate-300 text-sm font-medium">
-                    Click to upload or drag &amp; drop
-                  </p>
-                  <p className="text-xs" style={{ color: '#455070' }}>
-                    PDF or DOCX (Max 5MB)
-                  </p>
-                </button>
-
-                {/* Hidden file input */}
-                <input
-                  ref={resumeInputRef}
-                  hidden
-                  type="file"
-                  id="resume"
-                  name="resume"
-                  accept=".pdf,.docx"
-                />
-              </div>
-
-              {/* ── OR divider ── */}
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-px" style={{ backgroundColor: '#1e2840' }} />
-                <span className="text-xs font-medium" style={{ color: '#455070' }}>
-                  OR
-                </span>
-                <div className="flex-1 h-px" style={{ backgroundColor: '#1e2840' }} />
-              </div>
-
-              {/* ── Quick Self-Description ── */}
-              <div className="flex flex-col gap-2 flex-1">
-                <label
-                  htmlFor="selfDescription"
-                  className="text-slate-300 text-sm font-medium"
-                >
-                  Quick Self-Description
-                </label>
-                <textarea
-                  onChange={(e) => { setSelfDescription(e.target.value) }}
-                  id="selfDescription"
-                  name="selfDescription"
-                  placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
-                  className="flex-1 w-full resize-none text-sm leading-relaxed outline-none placeholder-slate-600 rounded-lg p-4"
-                  style={{
-                    backgroundColor: '#1a2035',
-                    color: '#c9d1e0',
-                    border: '1px solid #2a3450',
-                    minHeight: '110px',
-                  }}
-                />
-              </div>
-
-              {/* ── Info banner ── */}
-              <div
-                className="flex items-start gap-2.5 rounded-xl p-4 text-sm"
-                style={{
-                  backgroundColor: 'rgba(59,130,246,0.1)',
-                  border: '1px solid rgba(59,130,246,0.2)',
-                }}
-              >
-                {/* Info icon */}
-                <svg
-                  className="w-4 h-4 shrink-0 mt-0.5"
-                  style={{ color: '#60a5fa' }}
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zm-1 9a1 1 0 001-1v-4a1 1 0 10-2 0v4a1 1 0 001 1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <p style={{ color: '#94a3b8' }}>
-                  Either a{' '}
-                  <span className="font-semibold" style={{ color: '#e0407b' }}>
-                    Resume
-                  </span>{' '}
-                  or a{' '}
-                  <span className="font-semibold" style={{ color: '#e0407b' }}>
-                    Self Description
-                  </span>{' '}
-                  is required to generate a personalized plan.
-                </p>
-              </div>
-            </div>
+      <header className="animate-fade-up">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-soft">Interview studio</p>
+            <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-tight text-white sm:text-[32px]">
+              Hi {firstName}, let&apos;s build your next strategy
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              Give the AI a job description and your resume. You&apos;ll get questions, a skill-gap report and a
+              preparation plan tailored to the role.
+            </p>
           </div>
 
-          {/* ════════ FOOTER — Generate bar ════════ */}
-          <div
-            className="flex flex-col sm:flex-row items-center justify-between gap-4 px-7 py-5"
-            style={{ borderTop: '1px solid #1e2840', backgroundColor: '#131929' }}
-          >
-            {/* AI status pill */}
-            <div className="flex items-center gap-2">
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: '#22c55e', boxShadow: '0 0 6px #22c55e' }}
-              />
-              <span className="text-sm" style={{ color: '#6b7fa3' }}>
-                AI-Powered Strategy Generation •{' '}
-                <span style={{ color: '#8b9fc5' }}>Approx 30s</span>
-              </span>
-            </div>
-
-            {/* Generate button */}
-            <button
-              onClick={handleGenerateReport}
-              id="generateStrategyBtn"
-              type="button"
-              className="flex items-center gap-2.5 px-7 py-3 rounded-xl font-semibold text-sm text-white transition-all active:scale-95"
-              style={{
-                background: 'linear-gradient(135deg, #e0407b 0%, #c02060 100%)',
-                boxShadow: '0 4px 20px rgba(224,64,123,0.4)',
-              }}
-            >
-              Generate My Interview Strategy
-            </button>
+          <div className="flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3.5 py-1.5 text-xs text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-success shadow-[0_0_8px_#22c55e]" />
+            AI engine ready · ~30s per plan
           </div>
         </div>
+      </header>
+
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* ── New strategy form ── */}
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="card animate-fade-up overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center rounded-lg border border-brand/30 bg-brand/10 text-brand">
+                <SparkIcon className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-ink">New strategy</h2>
+                <p className="text-[11px] text-faint">Three quick inputs — that&apos;s all it takes.</p>
+              </div>
+            </div>
+            <Badge tone="brand" className="hidden sm:inline-flex">
+              Free
+            </Badge>
+          </div>
+
+          <div className="flex flex-col gap-7 p-5 sm:p-6">
+            <FormStep
+              number="1"
+              title="The role you're targeting"
+              badge={<Badge tone="brand">Required</Badge>}
+              description="Paste the full posting. The more detail, the sharper the questions."
+            >
+              <TextAreaField
+                id="jobDescription"
+                label="Job description"
+                placeholder="Senior Frontend Engineer at Acme — 5+ years with React, TypeScript and large-scale design systems…"
+                value={jobDescription}
+                onChange={(event) => {
+                  setJobDescription(event.target.value)
+                  clearError('jobDescription')
+                }}
+                error={errors.jobDescription}
+                maxLength={MAX_JOB_DESCRIPTION}
+                counter
+                rows={7}
+                disabled={generating}
+              />
+            </FormStep>
+
+            <div className="hairline h-px" />
+
+            <FormStep
+              number="2"
+              title="Your resume"
+              badge={<Badge tone="brand">Required</Badge>}
+              description="We read the PDF text to understand your experience — files are never shared."
+            >
+              <ResumeDropzone
+                file={resumeFile}
+                onSelect={handleSelectFile}
+                onRemove={() => setResumeFile(null)}
+                error={errors.resume}
+                disabled={generating}
+              />
+            </FormStep>
+
+            <div className="hairline h-px" />
+
+            <FormStep
+              number="3"
+              title="Anything else we should know"
+              badge={<Badge>Optional</Badge>}
+              description="Career goals, projects you're proud of, or areas you want to improve."
+            >
+              <TextAreaField
+                id="selfDescription"
+                label="Self description"
+                placeholder="I've spent four years building React dashboards. I want to move toward platform and design-system work…"
+                value={selfDescription}
+                onChange={(event) => setSelfDescription(event.target.value)}
+                maxLength={MAX_SELF_DESCRIPTION}
+                counter
+                rows={4}
+                disabled={generating}
+              />
+            </FormStep>
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-line bg-surface/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p className="text-[11px] leading-relaxed text-faint">
+              Your resume is used only to generate this report and stays tied to your account.
+            </p>
+            <Button type="submit" loading={generating} icon={SparkIcon} className="w-full sm:w-auto">
+              {generating ? 'Generating…' : 'Generate strategy'}
+            </Button>
+          </div>
+        </form>
+
+        {/* ── Sidebar ── */}
+        <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="card p-5">
+            <h2 className="text-sm font-semibold text-ink">What you&apos;ll get</h2>
+            <ul className="mt-4 flex flex-col gap-3.5">
+              {DELIVERABLES.map((item) => (
+                <li key={item.title} className="flex gap-2.5">
+                  <span className="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand/15 text-brand">
+                    <svg viewBox="0 0 20 20" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="3">
+                      <path d="m4 10.5 4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="text-[13px] font-medium text-ink">{item.title}</p>
+                    <p className="text-[11px] leading-relaxed text-faint">{item.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-brand/20 bg-brand/[0.06] p-5">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-brand" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M9.5 18h5M12 3v1.5M18.4 5.6l-1 1M21 12h-1.5M4.6 5.6l1 1M3 12h1.5" strokeLinecap="round" />
+                <path d="M12 8a4 4 0 0 0-2.3 7.3c.4.3.6.7.6 1.2v.5h3.4v-.5c0-.5.2-.9.6-1.2A4 4 0 0 0 12 8Z" />
+              </svg>
+              Tips for a stronger plan
+            </h2>
+            <ul className="mt-3.5 flex flex-col gap-2.5">
+              {TIPS.map((tip) => (
+                <li key={tip} className="flex gap-2 text-[12px] leading-relaxed text-muted">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
+                  {tip}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
       </div>
 
-      {/* ── Recent Reports ── */}
-      {reports && reports.length > 0 && (
-        <section className="px-4 pb-10 w-full max-w-4xl mx-auto">
-          {/* Section heading */}
-          <h2 className="text-white font-bold text-xl mb-5">My Recent Interview Plans</h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {reports.map((r) => {
-              const score = r.matchScore ?? 0
-              const date = r.createdAt
-                ? new Date(r.createdAt).toLocaleDateString('en-US')
-                : ''
-
-              return (
-                <button
-                  key={r._id}
-                  id={`report-card-${r._id}`}
-                  onClick={() => navigate(`/interview/${r._id}`)}
-                  className="w-full text-left rounded-2xl p-5 flex flex-col gap-2 transition-all duration-200 cursor-pointer"
-                  style={{ backgroundColor: '#161b27', border: '1px solid #1e2840' }}
-                  onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(224,64,123,0.35)'}
-                  onMouseLeave={e => e.currentTarget.style.borderColor = '#1e2840'}
-                >
-                  <p className="font-bold text-base leading-snug" style={{ color: '#ffffff' }}>
-                    {r.title || 'Interview Report'}
-                  </p>
-                  <p className="text-sm" style={{ color: '#6b7fa3' }}>
-                    Generated on {date}
-                  </p>
-                  <p className="text-sm font-semibold" style={{ color: '#e0407b' }}>
-                    Match Score: {score}%
-                  </p>
-                </button>
-              )
-            })}
+      {/* ── Recent plans ── */}
+      <section className="mt-12">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-lg font-bold tracking-tight text-white">Recent plans</h2>
+            {!loading && reports.length > 0 && <Badge>{reports.length}</Badge>}
           </div>
-        </section>
-      )}
+          {!loading && reports.length > 0 && (
+            <button
+              type="button"
+              onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+              className="text-xs font-medium text-faint transition-colors hover:text-ink"
+            >
+              Create a new plan ↑
+            </button>
+          )}
+        </div>
 
-      {/* ── Page footer ── */}
-      <footer className="pb-6 flex justify-center gap-8">
-        {['Privacy Policy', 'Terms of Service', 'Help Center'].map((link) => (
-          <a
-            key={link}
-            href="#"
-            className="text-xs transition-colors"
-            style={{ color: '#455070' }}
+        {error && !loading ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/25 bg-danger/[0.07] px-4 py-3 text-[13px] text-red-300"
           >
-            {link}
-          </a>
-        ))}
-      </footer>
-    </main>
+            <span>{error}</span>
+            <Button variant="secondary" size="sm" onClick={getReports}>
+              Try again
+            </Button>
+          </div>
+        ) : showListSkeleton ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="card p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 space-y-2.5">
+                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="h-3 w-1/2" />
+                  </div>
+                  <Skeleton className="h-[54px] w-[54px] rounded-full" />
+                </div>
+                <div className="mt-6 flex items-center justify-between">
+                  <Skeleton className="h-5 w-24 rounded-full" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : reports.length === 0 ? (
+          <EmptyState
+            icon={<SparkIcon className="h-5 w-5" />}
+            title="No strategies yet"
+            description="Your generated interview plans will live here. Fill in the form above to create your first one."
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-1"
+                onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+              >
+                Start with a job description
+              </Button>
+            }
+          />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {reports.map((report) => (
+              <ReportCard
+                key={report._id}
+                report={report}
+                onOpen={() => navigate(`/interview/${report._id}`)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </AppShell>
   )
 }
 

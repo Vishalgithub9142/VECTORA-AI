@@ -4,11 +4,12 @@ import Register from "./features/auth/pages/Register.jsx"
 import Protected from "./features/auth/components/protected.jsx"
 import Home from "./features/Interview/pages/Home.jsx"
 import Interview from "./features/Interview/pages/Interview.jsx"
+import NotFound from "./shared/pages/NotFound.jsx"
 
 export const router = createBrowserRouter([
     {
         path: "/",
-        element: <Navigate to="/login" />
+        element: <Navigate to="/home" replace />
     },
     {
         path: "/login",
@@ -19,11 +20,15 @@ export const router = createBrowserRouter([
         element: <Register />
     },
     {
-        path:"/home",
+        path: "/home",
         element: <Protected><Home /></Protected>
     },
     {
-        path:"/interview/:interviewId",
+        path: "/interview/:interviewId",
         element: <Protected><Interview /></Protected>
+    },
+    {
+        path: "*",
+        element: <NotFound />
     }
 ])

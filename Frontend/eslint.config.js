@@ -18,4 +18,12 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Context / provider modules intentionally export both a provider component
+    // and its context object (or hook), which this rule flags by design.
+    files: ['**/*.context.jsx', 'src/shared/ui/Toast.jsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ])

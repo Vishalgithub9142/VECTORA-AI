@@ -1,62 +1,118 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router';
-import { useAuth } from '../hooks/useAuth';
+import { useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router'
+import { useAuth } from '../hooks/useAuth'
+import AuthLayout from '../../../shared/layout/AuthLayout'
+import Button from '../../../shared/ui/Button'
+import { PasswordField, TextField } from '../../../shared/ui/FormField'
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const Login = () => {
+  const { loading, user, handleLogin } = useAuth()
+  const navigate = useNavigate()
 
-  const { loading, handleLogin } = useAuth();
-  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: '', password: '' })
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [formError, setFormError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  if (!loading && user) {
+    return <Navigate to="/home" replace />
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    const result = await handleLogin({ email, password });
+  const update = (field) => (event) => {
+    setForm((current) => ({ ...current, [field]: event.target.value }))
+    setFieldErrors((current) => ({ ...current, [field]: undefined }))
+    setFormError('')
+  }
+
+  const validate = () => {
+    const errors = {}
+    if (!form.email.trim()) errors.email = 'Email is required'
+    else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = 'Enter a valid email address'
+    if (!form.password) errors.password = 'Password is required'
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!validate()) return
+
+    setSubmitting(true)
+    const result = await handleLogin({ email: form.email.trim(), password: form.password })
+    setSubmitting(false)
+
     if (result.success) {
-      navigate("/home");
+      navigate('/home', { replace: true })
     } else {
-      setError(result.message);
+      setFormError(result.message || 'Unable to sign in. Please try again.')
     }
   }
 
-  if (loading) {
-    return <main className='bg-[#252525] w-full h-screen flex items-center justify-center text-white'>Loading...</main>
-  }
-
   return (
-    <main className='bg-[#252525] w-full h-screen flex items-center justify-center'>
-      <div className="form-container text-white p-5 m-0.5 rounded-2xl ">
-        <h1 className='text-2xl text-center font-bold underline'>Login</h1>
+    <AuthLayout>
+      <div className="animate-fade-up">
+        <h2 className="text-2xl font-bold tracking-tight text-white">Welcome back</h2>
+        <p className="mt-1.5 text-sm text-muted">Sign in to continue building your interview strategy.</p>
 
-        {error && (
-          <p className="text-red-400 text-sm text-center mt-2 mb-1">{error}</p>
+        {formError && (
+          <div
+            role="alert"
+            className="mt-6 flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3 text-[13px] text-red-300"
+          >
+            <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <circle cx="10" cy="10" r="7.5" />
+              <path d="M10 6.5v4.5M10 13.6v.4" strokeLinecap="round" />
+            </svg>
+            {formError}
+          </div>
         )}
 
-        <form onSubmit={handleSubmit} className='flex flex-col gap-2'>
+        <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
+          <TextField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={form.email}
+            onChange={update('email')}
+            error={fieldErrors.email}
+          />
 
-          <div className='flex flex-col gap-2'>
-            <label htmlFor="email">Email</label>
-            <input
-              onChange={(e) => { setEmail(e.target.value) }}
-              value={email}
-              type="email" id="email" className="pl-2 text-black" required />
+          <PasswordField
+            id="password"
+            label="Password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={form.password}
+            onChange={update('password')}
+            error={fieldErrors.password}
+          />
 
-            <label htmlFor="password">Password</label>
-            <input
-              onChange={(e) => { setPassword(e.target.value) }}
-              value={password}
-              type="password" id="password" className="pl-2 text-black" required />
-
-            <button type="submit" id="loginButton" className='active:scale-95 bg-pink-400 rounded-2xl p-1.5'>Login</button>
-            <p className='text-center m-2'>Don't have an account? <span className="text-pink-400 rounded-lg px-1"><a href="/register">Register</a></span></p>
-          </div>
-
+          <Button type="submit" size="lg" loading={submitting} className="mt-1.5 w-full">
+            {submitting ? 'Signing in…' : 'Sign in'}
+          </Button>
         </form>
+
+        <p className="mt-6 text-center text-[13px] text-faint">
+          New to Vectora AI?{' '}
+          <Link to="/register" className="font-semibold text-brand-soft transition-colors hover:text-brand">
+            Create an account
+          </Link>
+        </p>
+
+        <div className="mt-10 flex items-center gap-3">
+          <span className="h-px flex-1 bg-line" />
+          <span className="text-[11px] uppercase tracking-[0.18em] text-faint/70">Secure session</span>
+          <span className="h-px flex-1 bg-line" />
+        </div>
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-faint/80">
+          Your resume and reports stay private to your account.
+        </p>
       </div>
-    </main>
+    </AuthLayout>
   )
 }
 

@@ -2,7 +2,7 @@ import axios from "axios";
 
 const api = axios.create({
     baseURL: `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/interview`,
-    withCredentials: true 
+    withCredentials: true
 })
 
 /**
@@ -47,9 +47,23 @@ export const getAllInterviewReports = async () => {
  * @description Service to generate resume pdf based on user self description, resume content and job description.
  */
 export const generateResumePdf = async ({ interviewReportId }) => {
-    const response = await api.post(`/resume/pdf/${interviewReportId}`, null, {
-        responseType: "blob"
-    })
+    try {
+        const response = await api.post(`/resume/pdf/${interviewReportId}`, null, {
+            responseType: "blob"
+        })
 
-    return response.data
+        return response.data
+    } catch (error) {
+        // Error bodies come back as a Blob when responseType is "blob" — parse them
+        // so the UI can show the real server message.
+        const data = error.response?.data
+        if (data instanceof Blob) {
+            try {
+                error.response.data = JSON.parse(await data.text())
+            } catch {
+                error.response.data = { message: 'Failed to generate resume PDF' }
+            }
+        }
+        throw error
+    }
 }

@@ -8,22 +8,23 @@ export const AuthProvider = ({ children })=>{
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
 
-    // Check if user is already logged in on app mount
+    // Check if user is already logged in on app mount (session lives in an httpOnly cookie)
     useEffect(() => {
-        localStorage.removeItem('authToken');
+        let cancelled = false
+
         const checkUser = async () => {
             try {
                 const userData = await getMe();
-                setUser(userData.user);
+                if (!cancelled) setUser(userData.user);
             } catch {
-                // User not authenticated
-                console.log("No active session");
+                // No active session — that's expected for signed-out visitors
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
         checkUser();
+        return () => { cancelled = true }
     }, []);
 
     return (

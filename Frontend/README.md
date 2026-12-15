@@ -1,16 +1,42 @@
-# React + Vite
+# Vectora AI — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite 8 + Tailwind CSS 4 single-page app for the Vectora AI interview studio.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm run dev      # start dev server (http://localhost:5173)
+npm run build    # production build to dist/
+npm run preview  # preview the production build
+npm run lint     # eslint
+```
 
-## React Compiler
+`VITE_API_URL` (see `.env.development` / `.env.production`) is the backend base URL.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Structure
 
-## Expanding the ESLint configuration
+```
+src/
+  index.css               Tailwind entry + design tokens (@theme), base styles, animations
+  app.routes.jsx          route table: /login, /register, /home, /interview/:interviewId, 404
+  shared/
+    layout/               AppShell (app chrome) and AuthLayout (login/register split screen)
+    ui/                   Button, Badge, Spinner, Skeleton, ScoreRing, Toast, FormField,
+                          CopyButton, EmptyState, Logo, PageLoader
+    lib/                  cn() class helper, date/byte formatters
+    pages/                NotFound
+  features/auth/          AuthProvider, useAuth, auth.api, Login/Register pages
+  features/Interview/     InterviewProvider, useInterview, interview.api,
+                          Home (create plan + history), Interview (report dashboard),
+                          components (ResumeDropzone, ReportCard, QuestionCard,
+                          RoadmapDay, SkillGapList, GeneratingOverlay)
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Conventions
+
+- Pages are presentational; data fetching and mutations live in the `useAuth` / `useInterview` hooks
+  backed by context providers.
+- All HTTP goes through the feature `*.api.js` modules (`withCredentials: true`).
+- Styling uses Tailwind utilities plus the tokens in `index.css`. Prefer the shared UI primitives
+  over ad-hoc markup.
+- User feedback uses the toast system (`useToast`) rather than `alert()`.
