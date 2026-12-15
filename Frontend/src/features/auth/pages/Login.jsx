@@ -53,13 +53,18 @@ const Login = () => {
   return (
     <AuthLayout>
       <div className="animate-fade-up">
-        <h2 className="text-2xl font-bold tracking-tight text-white">Welcome back</h2>
-        <p className="mt-1.5 text-sm text-muted">Sign in to continue building your interview strategy.</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-soft">Welcome back</p>
+        <h2 className="mt-2.5 text-[26px] font-bold leading-tight tracking-tight text-ink">
+          Sign in to your workspace
+        </h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">
+          Continue where you left off and build your next interview strategy.
+        </p>
 
         {formError && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3 text-[13px] text-red-300"
+            className="mt-6 flex items-start gap-2.5 rounded-2xl border border-danger/25 bg-danger/[0.06] px-3.5 py-3 text-[13px] text-danger"
           >
             <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8">
               <circle cx="10" cy="10" r="7.5" />
@@ -96,19 +101,19 @@ const Login = () => {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-[13px] text-faint">
+        <p className="mt-6 text-center text-[13px] text-muted">
           New to Vectora AI?{' '}
-          <Link to="/register" className="font-semibold text-brand-soft transition-colors hover:text-brand">
+          <Link to="/register" className="font-semibold text-brand transition-colors hover:text-brand-strong">
             Create an account
           </Link>
         </p>
 
         <div className="mt-10 flex items-center gap-3">
-          <span className="h-px flex-1 bg-line" />
-          <span className="text-[11px] uppercase tracking-[0.18em] text-faint/70">Secure session</span>
-          <span className="h-px flex-1 bg-line" />
+          <span className="h-px flex-1 bg-line-strong" />
+          <span className="text-[11px] uppercase tracking-[0.18em] text-faint">Secure session</span>
+          <span className="h-px flex-1 bg-line-strong" />
         </div>
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-faint/80">
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-faint">
           Your resume and reports stay private to your account.
         </p>
       </div>

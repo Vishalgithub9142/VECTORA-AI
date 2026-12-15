@@ -4,9 +4,9 @@ import { cn } from '../lib/cn'
 const ToastContext = createContext(null)
 
 const TONE = {
-  success: { bar: 'bg-success', icon: '✓', role: 'status' },
+  success: { bar: 'bg-brand-gradient', icon: '✓', role: 'status' },
   error: { bar: 'bg-danger', icon: '!', role: 'alert' },
-  info: { bar: 'bg-accent', icon: 'i', role: 'status' },
+  info: { bar: 'bg-ink', icon: 'i', role: 'status' },
 }
 
 let counter = 0
@@ -51,9 +51,9 @@ export function ToastProvider({ children }) {
               key={toast.id}
               role={tone.role}
               aria-live="polite"
-              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-xl border border-line-strong bg-surface-2/95 p-3.5 shadow-2xl shadow-black/50 backdrop-blur animate-fade-up"
+              className="animate-fade-up pointer-events-auto flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-line-strong bg-surface/95 p-3.5 shadow-[0_20px_50px_-24px_rgba(22,17,15,0.5)] backdrop-blur"
             >
-              <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold text-canvas', tone.bar)}>
+              <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white', tone.bar)}>
                 {tone.icon}
               </span>
               <p className="flex-1 text-[13px] leading-relaxed text-ink">{toast.message}</p>
@@ -61,7 +61,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded-md p-0.5 text-faint transition-colors hover:text-ink"
+                className="rounded-full p-0.5 text-faint transition-colors hover:text-ink"
               >
                 <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="m5 5 10 10M15 5 5 15" strokeLinecap="round" />

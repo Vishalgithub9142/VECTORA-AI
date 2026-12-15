@@ -82,13 +82,16 @@ const Register = () => {
   return (
     <AuthLayout>
       <div className="animate-fade-up">
-        <h2 className="text-2xl font-bold tracking-tight text-white">Create your account</h2>
-        <p className="mt-1.5 text-sm text-muted">Start with a free strategy for your next role.</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-soft">Get started</p>
+        <h2 className="mt-2.5 text-[26px] font-bold leading-tight tracking-tight text-ink">Create your account</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">
+          Start with a free strategy for your next role.
+        </p>
 
         {formError && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3 text-[13px] text-red-300"
+            className="mt-6 flex items-start gap-2.5 rounded-2xl border border-danger/25 bg-danger/[0.06] px-3.5 py-3 text-[13px] text-danger"
           >
             <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8">
               <circle cx="10" cy="10" r="7.5" />
@@ -155,9 +158,9 @@ const Register = () => {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-[13px] text-faint">
+        <p className="mt-6 text-center text-[13px] text-muted">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand-soft transition-colors hover:text-brand">
+          <Link to="/login" className="font-semibold text-brand transition-colors hover:text-brand-strong">
             Sign in
           </Link>
         </p>

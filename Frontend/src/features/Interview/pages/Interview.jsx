@@ -149,13 +149,13 @@ const Interview = () => {
     return (
       <AppShell>
         <div className="mx-auto max-w-lg py-16 text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-line-strong bg-surface-2 text-brand">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-line-strong bg-surface text-brand">
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7">
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7.5V13M12 16.5v.3" strokeLinecap="round" />
             </svg>
           </span>
-          <h1 className="mt-5 text-xl font-bold text-white">This plan isn&apos;t available</h1>
+          <h1 className="mt-5 text-xl font-bold text-ink">This plan isn&apos;t available</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {error || 'The report could not be found. It may have been deleted, or it belongs to another account.'}
           </p>
@@ -165,7 +165,7 @@ const Interview = () => {
             </Button>
             <Link
               to="/home"
-              className="inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-ink"
+              className="inline-flex h-10 items-center justify-center rounded-full px-4 text-sm font-semibold text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
             >
               Back to dashboard
             </Link>
@@ -183,7 +183,7 @@ const Interview = () => {
     <AppShell>
       <Link
         to="/home"
-        className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-faint transition-colors hover:text-ink"
+        className="inline-flex items-center gap-1.5 rounded-full text-xs font-medium text-muted transition-colors hover:text-ink"
       >
         <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M11 5 6 10l5 5M6 10h9" strokeLinecap="round" strokeLinejoin="round" />
@@ -196,7 +196,7 @@ const Interview = () => {
           <div className="flex items-start gap-4">
             <ScoreRing score={score} size={58} stroke={5} className="shrink-0" />
             <div className="min-w-0">
-              <h1 className="text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl">
+              <h1 className="text-xl font-bold leading-snug tracking-tight text-ink sm:text-2xl">
                 {report.title || 'Interview strategy'}
               </h1>
               <p className="mt-1 text-xs text-muted" title={formatDate(report.createdAt)}>
@@ -244,16 +244,16 @@ const Interview = () => {
                   onClick={() => setActiveTab(id)}
                   onKeyDown={onTabKeyDown}
                   className={cn(
-                    'relative flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-medium transition-colors',
-                    active ? 'border-brand text-ink' : 'border-transparent text-faint hover:text-muted'
+                    'relative flex items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 py-3 text-[13px] font-medium transition-colors sm:gap-2 sm:px-3',
+                    active ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'
                   )}
                 >
-                  <Icon className={cn('h-4 w-4', active ? 'text-brand' : 'text-faint')} />
+                  <Icon className={cn('hidden h-4 w-4 sm:block', active ? 'text-brand' : 'text-faint')} />
                   {label}
                   <span
                     className={cn(
-                      'rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
-                      active ? 'bg-brand/15 text-brand-soft' : 'bg-white/5 text-faint'
+                      'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+                      active ? 'bg-brand/[0.12] text-brand-soft' : 'bg-ink/[0.05] text-faint'
                     )}
                   >
                     {countFor(id)}
@@ -340,7 +340,7 @@ const Interview = () => {
           <div className="card p-5">
             <div className="mb-4 flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-ink">Skill gaps</h2>
-              <span className="rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-faint">
+              <span className="rounded-full bg-ink/[0.05] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-faint">
                 {gaps.length}
               </span>
             </div>
@@ -348,7 +348,7 @@ const Interview = () => {
             <SkillGapList gaps={gaps} />
           </div>
 
-          <div className="rounded-2xl border border-brand/25 bg-linear-to-b from-brand/10 to-accent/[0.06] p-5">
+          <div className="rounded-3xl border border-brand/20 bg-linear-to-br from-accent/[0.07] via-brand/[0.06] to-ember/[0.07] p-5">
             <h2 className="text-sm font-semibold text-ink">Next step</h2>
             <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
               Generate a resume rewritten for this role — ATS-friendly and ready to send.

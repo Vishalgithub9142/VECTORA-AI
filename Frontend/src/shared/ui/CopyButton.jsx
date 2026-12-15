@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { useToast } from './Toast'
 import { cn } from '../lib/cn'
+import { useToast } from './Toast'
+import { useEffect, useRef, useState } from 'react'
 
 // navigator.clipboard needs a secure context (and permission); fall back to the
 // legacy selection trick so copying still works in embedded/HTTP previews.
@@ -57,8 +57,8 @@ export default function CopyButton({ value, label = 'Copy', className }) {
       onClick={handleCopy}
       aria-label={copied ? 'Copied' : label}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-lg border border-line-strong/80 px-2 py-1 text-[11px] font-medium text-faint transition-colors hover:border-brand/40 hover:text-brand-soft',
-        copied && 'border-success/40 text-green-400 hover:border-success/40 hover:text-green-400',
+        'inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand',
+        copied && 'border-success/40 bg-success/[0.08] text-success hover:border-success/40 hover:text-success',
         className
       )}
     >

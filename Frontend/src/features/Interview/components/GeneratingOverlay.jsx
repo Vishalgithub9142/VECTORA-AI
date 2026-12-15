@@ -25,19 +25,19 @@ export default function GeneratingOverlay() {
       <div
         role="status"
         aria-live="polite"
-        className="animate-fade-up w-full max-w-md rounded-2xl border border-line-strong bg-surface-2 p-6 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)] sm:p-7"
+        className="animate-fade-up w-full max-w-md rounded-3xl border border-line-strong bg-surface p-6 shadow-[0_40px_100px_-30px_rgba(22,17,15,0.45)] sm:p-7"
       >
         <div className="flex items-center gap-3.5">
-          <span className="relative grid h-11 w-11 place-items-center rounded-xl bg-linear-to-br from-brand to-accent">
+          <span className="bg-brand-gradient relative grid h-11 w-11 place-items-center rounded-2xl">
             <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="currentColor">
               <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2Z" />
               <path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" opacity=".75" />
             </svg>
-            <span className="absolute inset-0 animate-ping rounded-xl bg-brand/20" />
+            <span className="absolute inset-0 animate-ping rounded-2xl bg-brand/20" />
           </span>
           <div>
-            <h2 className="text-[15px] font-semibold text-white">Building your interview strategy</h2>
-            <p className="mt-0.5 text-xs text-faint">This usually takes 20–40 seconds.</p>
+            <h2 className="text-[15px] font-semibold text-ink">Building your interview strategy</h2>
+            <p className="mt-0.5 text-xs text-muted">This usually takes 20–40 seconds.</p>
           </div>
         </div>
 
@@ -51,8 +51,8 @@ export default function GeneratingOverlay() {
                 <span
                   className={cn(
                     'mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] font-bold transition-colors',
-                    done && 'border-success/40 bg-success/15 text-green-400',
-                    active && 'border-brand/50 bg-brand/15 text-brand-soft',
+                    done && 'border-success/40 bg-success/[0.08] text-success',
+                    active && 'border-brand/40 bg-brand/[0.08] text-brand-soft',
                     !done && !active && 'border-line-strong bg-surface-3 text-faint'
                   )}
                 >
@@ -78,7 +78,7 @@ export default function GeneratingOverlay() {
         </ol>
 
         <div className="progress-track mt-6 h-1.5" />
-        <p className="mt-3 text-center text-[11px] text-faint/80">Please keep this tab open.</p>
+        <p className="mt-3 text-center text-[11px] text-faint">Please keep this tab open.</p>
       </div>
     </div>
   )

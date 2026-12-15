@@ -5,8 +5,10 @@ export default function QuestionCard({ domId, index, question, intention, answer
   return (
     <article
       className={cn(
-        'overflow-hidden rounded-xl border transition-colors duration-200',
-        open ? 'border-brand/40 bg-surface-3/40' : 'border-line-strong/80 bg-surface-3/20 hover:border-line-strong'
+        'overflow-hidden rounded-2xl border transition-colors duration-200',
+        open
+          ? 'border-brand/25 bg-surface-2'
+          : 'border-line-strong/70 bg-surface-2/60 hover:border-line-strong'
       )}
     >
       <h3>
@@ -18,7 +20,7 @@ export default function QuestionCard({ domId, index, question, intention, answer
           onClick={onToggle}
           className="flex w-full items-start gap-3 px-4 py-3.5 text-left"
         >
-          <span className="mt-0.5 shrink-0 rounded-md border border-brand/30 bg-brand/12 px-1.5 py-0.5 text-[10px] font-bold text-brand-soft">
+          <span className="mt-0.5 shrink-0 rounded-full border border-brand/20 bg-brand/[0.08] px-2 py-0.5 text-[10px] font-bold text-brand-soft">
             Q{index + 1}
           </span>
           <span className="flex-1 text-[13px] font-medium leading-relaxed text-ink">{question}</span>
@@ -42,8 +44,8 @@ export default function QuestionCard({ domId, index, question, intention, answer
           aria-labelledby={`${domId}-trigger`}
           className="animate-fade-up flex flex-col gap-3 px-4 pb-4"
         >
-          <div className="rounded-lg border border-warning/20 bg-warning/[0.07] p-3">
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-400">
+          <div className="rounded-xl border border-warning/20 bg-warning/[0.06] p-3">
+            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-warning">
               <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <circle cx="10" cy="10" r="7.5" />
                 <path d="M10 6.2v4.6M10 13.6v.2" strokeLinecap="round" />
@@ -53,9 +55,9 @@ export default function QuestionCard({ domId, index, question, intention, answer
             <p className="text-[12.5px] leading-relaxed text-muted">{intention}</p>
           </div>
 
-          <div className="rounded-lg border border-success/20 bg-success/[0.06] p-3">
+          <div className="rounded-xl border border-success/20 bg-success/[0.05] p-3">
             <div className="mb-1.5 flex items-center justify-between gap-3">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-green-400">
+              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-success">
                 <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.2">
                   <path d="m4 10.5 4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

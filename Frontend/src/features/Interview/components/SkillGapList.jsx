@@ -1,21 +1,21 @@
 const SEVERITY = {
   high: {
     label: 'High',
-    row: 'border-danger/25 bg-danger/[0.07]',
+    row: 'border-danger/20 bg-danger/[0.05]',
     dot: 'bg-danger',
-    text: 'text-red-400',
+    text: 'text-danger',
   },
   medium: {
     label: 'Medium',
-    row: 'border-warning/25 bg-warning/[0.06]',
+    row: 'border-warning/20 bg-warning/[0.06]',
     dot: 'bg-warning',
-    text: 'text-amber-400',
+    text: 'text-warning',
   },
   low: {
     label: 'Low',
-    row: 'border-success/25 bg-success/[0.06]',
+    row: 'border-success/20 bg-success/[0.05]',
     dot: 'bg-success',
-    text: 'text-green-400',
+    text: 'text-success',
   },
 }
 
@@ -26,9 +26,9 @@ export default function SkillGapList({ gaps = [] }) {
 
   if (sorted.length === 0) {
     return (
-      <div className="rounded-xl border border-success/25 bg-success/[0.06] p-3.5">
-        <p className="text-[12.5px] font-medium text-green-400">No skill gaps detected</p>
-        <p className="mt-1 text-[11px] leading-relaxed text-faint">
+      <div className="rounded-2xl border border-success/20 bg-success/[0.05] p-3.5">
+        <p className="text-[12.5px] font-medium text-success">No skill gaps detected</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted">
           Your profile covers everything the job description asks for.
         </p>
       </div>
@@ -43,7 +43,7 @@ export default function SkillGapList({ gaps = [] }) {
         return (
           <li
             key={gap.skill}
-            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 ${style.row}`}
+            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 ${style.row}`}
           >
             <span className="flex min-w-0 items-center gap-2">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />

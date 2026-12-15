@@ -27,7 +27,7 @@ const SparkIcon = (props) => (
 const FormStep = ({ number, title, badge, description, children }) => (
   <section className="flex flex-col gap-3">
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-3 text-[11px] font-bold text-muted">
+      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-brand/20 bg-brand/[0.07] text-[11px] font-bold text-brand-soft">
         {number}
       </span>
       <div className="min-w-0">
@@ -131,18 +131,21 @@ const Home = () => {
       <header className="animate-fade-up">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-soft">Interview studio</p>
-            <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-tight text-white sm:text-[32px]">
-              Hi {firstName}, let&apos;s build your next strategy
+            <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-soft">
+              <span className="bg-brand-gradient h-1.5 w-1.5 rounded-full" />
+              Interview studio
+            </p>
+            <h1 className="mt-3 text-[28px] font-bold leading-[1.12] tracking-tight text-ink sm:text-[38px]">
+              Hi {firstName}, let&apos;s build your <span className="text-gradient">next strategy</span>
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
               Give the AI a job description and your resume. You&apos;ll get questions, a skill-gap report and a
               preparation plan tailored to the role.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3.5 py-1.5 text-xs text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-success shadow-[0_0_8px_#22c55e]" />
+          <div className="flex items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs text-muted shadow-[0_1px_2px_rgba(22,17,15,0.04)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-success shadow-[0_0_0_3px_rgba(21,128,61,0.12)]" />
             AI engine ready · ~30s per plan
           </div>
         </div>
@@ -153,7 +156,7 @@ const Home = () => {
         <form ref={formRef} onSubmit={handleSubmit} noValidate className="card animate-fade-up overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg border border-brand/30 bg-brand/10 text-brand">
+              <span className="grid h-8 w-8 place-items-center rounded-xl border border-brand/20 bg-brand/[0.07] text-brand-soft">
                 <SparkIcon className="h-4 w-4" />
               </span>
               <div>
@@ -229,7 +232,7 @@ const Home = () => {
             </FormStep>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-line bg-surface/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-3 border-t border-line bg-surface-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p className="text-[11px] leading-relaxed text-faint">
               Your resume is used only to generate this report and stays tied to your account.
             </p>
@@ -246,7 +249,7 @@ const Home = () => {
             <ul className="mt-4 flex flex-col gap-3.5">
               {DELIVERABLES.map((item) => (
                 <li key={item.title} className="flex gap-2.5">
-                  <span className="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand/15 text-brand">
+                  <span className="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand/[0.12] text-brand">
                     <svg viewBox="0 0 20 20" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="3">
                       <path d="m4 10.5 4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -260,9 +263,9 @@ const Home = () => {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-brand/20 bg-brand/[0.06] p-5">
+          <div className="rounded-3xl border border-brand/15 bg-linear-to-br from-accent/[0.07] via-brand/[0.05] to-ember/[0.06] p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-brand" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-ember" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <path d="M9.5 18h5M12 3v1.5M18.4 5.6l-1 1M21 12h-1.5M4.6 5.6l1 1M3 12h1.5" strokeLinecap="round" />
                 <path d="M12 8a4 4 0 0 0-2.3 7.3c.4.3.6.7.6 1.2v.5h3.4v-.5c0-.5.2-.9.6-1.2A4 4 0 0 0 12 8Z" />
               </svg>
@@ -284,7 +287,7 @@ const Home = () => {
       <section className="mt-12">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-bold tracking-tight text-white">Recent plans</h2>
+            <h2 className="text-lg font-bold tracking-tight text-ink">Recent plans</h2>
             {!loading && reports.length > 0 && <Badge>{reports.length}</Badge>}
           </div>
           {!loading && reports.length > 0 && (
@@ -301,7 +304,7 @@ const Home = () => {
         {error && !loading ? (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/25 bg-danger/[0.07] px-4 py-3 text-[13px] text-red-300"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/25 bg-danger/[0.05] px-4 py-3 text-[13px] text-danger"
           >
             <span>{error}</span>
             <Button variant="secondary" size="sm" onClick={getReports}>

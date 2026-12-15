@@ -23,7 +23,7 @@ export default function ReportCard({ report, onOpen }) {
       type="button"
       onClick={onOpen}
       id={`report-card-${report._id}`}
-      className="group card flex w-full flex-col gap-4 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-3/50 hover:shadow-[0_18px_40px_-24px_rgba(224,64,123,0.7)]"
+      className="group card flex w-full flex-col gap-4 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_26px_50px_-30px_rgba(22,17,15,0.5)]"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">

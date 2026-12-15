@@ -3,10 +3,10 @@ import { cn } from '../lib/cn'
 
 const controlClass = (hasError) =>
   cn(
-    'w-full rounded-xl border bg-surface-3/60 px-3.5 py-2.5 text-sm text-ink outline-none transition-colors',
-    'placeholder:text-faint/80 hover:border-[#33415f]',
-    'focus:border-brand/60 focus:bg-surface-3 focus:ring-4 focus:ring-brand/10',
-    hasError && 'border-danger/60 hover:border-danger/70 focus:border-danger/70 focus:ring-danger/10'
+    'w-full rounded-2xl border border-line-strong bg-surface-3/50 px-3.5 py-2.5 text-sm text-ink outline-none transition-colors',
+    'placeholder:text-faint/90 hover:border-[#dcc3b5]',
+    'focus:border-brand/50 focus:bg-surface focus:ring-4 focus:ring-brand/10',
+    hasError && 'border-danger/50 hover:border-danger/60 focus:border-danger/60 focus:ring-danger/10'
   )
 
 function FieldShell({ id, label, hint, error, action, children }) {
@@ -14,7 +14,7 @@ function FieldShell({ id, label, hint, error, action, children }) {
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
         {label ? (
-          <label htmlFor={id} className="text-[13px] font-medium text-ink/90">
+          <label htmlFor={id} className="text-[13px] font-medium text-ink/85">
             {label}
           </label>
         ) : (
@@ -28,7 +28,7 @@ function FieldShell({ id, label, hint, error, action, children }) {
       <div className="flex items-center justify-between gap-3">
         <p
           id={`${id}-message`}
-          className={cn('text-xs leading-relaxed', error ? 'text-red-400' : 'text-faint')}
+          className={cn('text-xs leading-relaxed', error ? 'text-danger' : 'text-faint')}
           role={error ? 'alert' : undefined}
         >
           {error || hint}
@@ -75,7 +75,7 @@ export function PasswordField({ id, label, hint, error, className, ...props }) {
           type="button"
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-faint transition-colors hover:bg-white/5 hover:text-ink"
+          className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
         >
           {visible ? (
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">

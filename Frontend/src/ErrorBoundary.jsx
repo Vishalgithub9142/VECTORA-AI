@@ -18,15 +18,15 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <main className="bg-aurora grid min-h-screen place-items-center px-5 py-12">
-          <div className="w-full max-w-md text-center">
+        <main className="bg-page-gradient grid min-h-screen place-items-center p-3 sm:p-5">
+          <div className="w-full max-w-lg rounded-[26px] bg-canvas px-6 py-12 text-center shadow-[0_50px_120px_-50px_rgba(28,6,24,0.7)] sm:rounded-[32px] sm:px-10 sm:py-14">
             <div className="mb-8 flex justify-center">
               <Logo size={40} />
             </div>
 
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-soft">Something broke</p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">Unexpected error</h1>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink">Unexpected error</h1>
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted">
               An unexpected error interrupted this page. Reloading usually fixes it — your data is safe.
             </p>
 
@@ -35,13 +35,13 @@ export class ErrorBoundary extends React.Component {
                 type="button"
                 id="error-boundary-reload"
                 onClick={() => window.location.reload()}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-linear-to-r from-brand to-brand-strong px-5 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(224,64,123,0.9)] transition-all hover:brightness-110 active:scale-[0.985]"
+                className="bg-brand-gradient inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(214,51,108,0.85)] transition-all hover:brightness-[1.07] active:scale-[0.985]"
               >
                 Reload page
               </button>
               <a
                 href="/home"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-line-strong px-5 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-ink"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-6 text-sm font-semibold text-ink transition-colors hover:border-brand/35 hover:bg-surface-2"
               >
                 Back to dashboard
               </a>

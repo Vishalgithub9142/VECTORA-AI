@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react'
 
+const PALETTE = {
+  strong: '#15803d',
+  moderate: '#b45309',
+  weak: '#be123c',
+}
+
 /**
  * Circular match-score indicator. Animates from 0 on mount.
  */
@@ -15,13 +21,13 @@ export default function ScoreRing({ score = 0, size = 76, stroke, caption, class
   const strokeWidth = stroke ?? Math.max(4, Math.round(size / 14))
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
-  const color = safeScore >= 75 ? '#22c55e' : safeScore >= 50 ? '#f59e0b' : '#ef4444'
+  const color = safeScore >= 75 ? PALETTE.strong : safeScore >= 50 ? PALETTE.moderate : PALETTE.weak
 
   return (
     <div className={className}>
       <div className="relative grid place-items-center" style={{ width: size, height: size }}>
         <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
-          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#1e2739" strokeWidth={strokeWidth} />
+          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#f4e3da" strokeWidth={strokeWidth} />
           <circle
             cx={size / 2}
             cy={size / 2}

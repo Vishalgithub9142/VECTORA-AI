@@ -103,7 +103,9 @@ wipes the collections afterwards and mocks Gemini, Puppeteer and pdf-parse.
 
 ## Design system
 
-The frontend uses Tailwind CSS 4 with design tokens declared in `src/index.css` (`bg-canvas`,
-`bg-surface-2`, `text-muted`, `text-brand`, …). Shared primitives live in `src/shared/ui`
+The frontend uses Tailwind CSS 4 with design tokens declared in `src/index.css`. The visual language
+is a warm cream "paper" surface (`bg-canvas`, `bg-surface`, `text-ink`, `text-muted`) framed by a
+violet → rose → ember gradient, with the same gradient reused for primary buttons, the logo accent and
+headline words (`.bg-brand-gradient`, `.text-gradient`). Shared primitives live in `src/shared/ui`
 (`Button`, `TextField`, `PasswordField`, `TextAreaField`, `Badge`, `ScoreRing`, `Toast`, …), and all
-pages share the `AppShell` header/footer or the split-screen `AuthLayout`.
+pages share the `AppShell` app frame or the split-screen `AuthLayout`.
