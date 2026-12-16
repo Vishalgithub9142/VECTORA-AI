@@ -43,7 +43,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={api}>
       {children}
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-6 sm:items-end">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-3 sm:inset-x-auto sm:right-6 sm:items-end sm:px-4">
         {toasts.map((toast) => {
           const tone = TONE[toast.tone] ?? TONE.info
           return (
@@ -61,7 +61,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded-full p-0.5 text-faint transition-colors hover:text-ink"
+                className="-m-1 shrink-0 rounded-full p-1.5 text-faint transition-colors hover:text-ink"
               >
                 <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="m5 5 10 10M15 5 5 15" strokeLinecap="round" />

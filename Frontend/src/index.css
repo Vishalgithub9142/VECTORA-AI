@@ -36,6 +36,17 @@
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Keep form controls at 16px on phones so iOS does not zoom on focus. */
+  @media (max-width: 639px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   ::selection {
@@ -46,6 +57,12 @@
   :focus-visible {
     outline: 2px solid rgba(214, 51, 108, 0.55);
     outline-offset: 2px;
+  }
+
+  button,
+  a,
+  [role="tab"] {
+    touch-action: manipulation;
   }
 
   ::-webkit-scrollbar {
@@ -117,6 +134,16 @@
 
 .hairline {
   background-image: linear-gradient(90deg, transparent, rgba(22, 17, 15, 0.09), transparent);
+}
+
+/* Horizontal scrollers (tab bars) should not show a scrollbar on any platform. */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* ── Animations ───────────────────────────────────────────────────── */

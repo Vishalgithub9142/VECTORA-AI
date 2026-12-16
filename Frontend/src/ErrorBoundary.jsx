@@ -18,8 +18,8 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <main className="bg-page-gradient grid min-h-screen place-items-center p-3 sm:p-5">
-          <div className="w-full max-w-lg rounded-[26px] bg-canvas px-6 py-12 text-center shadow-[0_50px_120px_-50px_rgba(28,6,24,0.7)] sm:rounded-[32px] sm:px-10 sm:py-14">
+        <main className="bg-page-gradient grid min-h-dvh place-items-center p-3 sm:p-5">
+          <div className="w-full max-w-lg rounded-[24px] bg-canvas px-5 py-10 text-center shadow-[0_50px_120px_-50px_rgba(28,6,24,0.7)] sm:rounded-[32px] sm:px-10 sm:py-14">
             <div className="mb-8 flex justify-center">
               <Logo size={40} />
             </div>

@@ -80,6 +80,9 @@ const Login = () => {
             label="Email"
             type="email"
             autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="you@company.com"
             value={form.email}
             onChange={update('email')}

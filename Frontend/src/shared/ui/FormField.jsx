@@ -3,7 +3,8 @@ import { cn } from '../lib/cn'
 
 const controlClass = (hasError) =>
   cn(
-    'w-full rounded-2xl border border-line-strong bg-surface-3/50 px-3.5 py-2.5 text-sm text-ink outline-none transition-colors',
+    'w-full rounded-2xl border border-line-strong bg-surface-3/50 px-3.5 py-3 text-base text-ink outline-none transition-colors',
+    'sm:py-2.5 sm:text-sm',
     'placeholder:text-faint/90 hover:border-[#dcc3b5]',
     'focus:border-brand/50 focus:bg-surface focus:ring-4 focus:ring-brand/10',
     hasError && 'border-danger/50 hover:border-danger/60 focus:border-danger/60 focus:ring-danger/10'
@@ -75,7 +76,7 @@ export function PasswordField({ id, label, hint, error, className, ...props }) {
           type="button"
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
+          className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-faint transition-colors hover:bg-ink/[0.05] hover:text-ink sm:right-1.5 sm:h-8 sm:w-8"
         >
           {visible ? (
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">

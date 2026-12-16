@@ -40,7 +40,7 @@ export default function ResumeDropzone({ file, onSelect, onRemove, error, disabl
       />
 
       {file ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-surface-2 p-3">
+        <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-line-strong bg-surface-2 p-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-brand/20 bg-brand/[0.07]">
             <svg viewBox="0 0 24 24" className="h-5 w-5 text-brand" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M14 3v5h5" strokeLinecap="round" strokeLinejoin="round" />
@@ -50,29 +50,31 @@ export default function ResumeDropzone({ file, onSelect, onRemove, error, disabl
           </span>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-medium text-ink">{file.name}</p>
+            <p className="truncate text-[13px] font-medium text-ink" title={file.name}>{file.name}</p>
             <p className="mt-0.5 text-[11px] text-faint">{formatBytes(file.size)} · PDF document</p>
           </div>
 
-          <button
-            type="button"
-            onClick={openPicker}
-            disabled={disabled}
-            className="rounded-full px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
-          >
-            Replace
-          </button>
-          <button
-            type="button"
-            onClick={onRemove}
-            disabled={disabled}
-            aria-label="Remove resume"
-            className="rounded-full p-1.5 text-faint transition-colors hover:bg-danger/[0.08] hover:text-danger"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
-              <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          <div className="flex w-full shrink-0 items-center justify-end gap-0.5 sm:w-auto">
+            <button
+              type="button"
+              onClick={openPicker}
+              disabled={disabled}
+              className="rounded-full px-2.5 py-1.5 text-[11px] font-medium text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
+            >
+              Replace
+            </button>
+            <button
+              type="button"
+              onClick={onRemove}
+              disabled={disabled}
+              aria-label="Remove resume"
+              className="rounded-full p-2 text-faint transition-colors hover:bg-danger/[0.08] hover:text-danger"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
         </div>
       ) : (
         <button
@@ -86,7 +88,7 @@ export default function ResumeDropzone({ file, onSelect, onRemove, error, disabl
           onDrop={handleDrop}
           disabled={disabled}
           className={cn(
-            'flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed px-4 py-8 text-center transition-colors',
+            'flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed px-4 py-7 text-center transition-colors sm:py-8',
             dragging
               ? 'border-brand/60 bg-brand/[0.06]'
               : error

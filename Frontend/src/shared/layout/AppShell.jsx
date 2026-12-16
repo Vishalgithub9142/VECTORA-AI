@@ -69,12 +69,12 @@ export default function AppShell({ children }) {
   const initial = (user?.username || '?').charAt(0).toUpperCase()
 
   return (
-    <div className="bg-page-gradient flex h-dvh flex-col p-2 sm:p-3">
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-canvas shadow-[0_40px_100px_-45px_rgba(28,6,24,0.65)] sm:rounded-[30px]">
+    <div className="bg-page-gradient flex h-dvh flex-col p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-3">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] bg-canvas shadow-[0_40px_100px_-45px_rgba(28,6,24,0.65)] sm:rounded-[30px]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-aurora" />
 
         <header className="relative z-40 shrink-0 border-b border-line/70 bg-canvas/80 backdrop-blur-xl">
-          <div className="mx-auto flex h-[68px] w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-3 sm:h-[68px] sm:gap-4 sm:px-6">
             <Link to="/home" aria-label="Vectora AI home" className="rounded-xl transition-opacity hover:opacity-75">
               <Logo />
             </Link>
@@ -127,7 +127,7 @@ export default function AppShell({ children }) {
                       to="/home"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
                     >
                       <DashboardIcon className="h-4 w-4" />
                       Dashboard
@@ -138,7 +138,7 @@ export default function AppShell({ children }) {
                       role="menuitem"
                       onClick={onSignOut}
                       disabled={signingOut}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-danger/[0.08] hover:text-danger disabled:opacity-60"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-danger/[0.08] hover:text-danger disabled:opacity-60"
                     >
                       <SignOutIcon className="h-4 w-4" />
                       {signingOut ? 'Signing out…' : 'Sign out'}
@@ -150,11 +150,11 @@ export default function AppShell({ children }) {
           </div>
         </header>
 
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">{children}</main>
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 pb-14 pt-7 sm:px-6 sm:pb-16 sm:pt-10">{children}</main>
 
           <footer className="border-t border-line/70">
-            <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-faint sm:flex-row sm:px-6">
+            <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs text-faint sm:flex-row sm:px-6 sm:text-left">
               <p>© {new Date().getFullYear()} Vectora AI — interview preparation, reimagined.</p>
               <div className="flex items-center gap-5">
                 <a href="#" className="transition-colors hover:text-ink">Privacy</a>

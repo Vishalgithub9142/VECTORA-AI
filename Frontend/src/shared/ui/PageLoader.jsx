@@ -3,7 +3,7 @@ import Spinner from './Spinner'
 
 export default function PageLoader({ label = 'Loading…' }) {
   return (
-    <main className="grid min-h-screen w-full place-items-center px-6">
+    <main className="grid min-h-dvh w-full place-items-center px-6">
       <div className="flex flex-col items-center gap-5">
         <div className="animate-soft-pulse">
           <Logo size={44} showWordmark={false} />

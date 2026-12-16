@@ -21,11 +21,11 @@ export default function GeneratingOverlay() {
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-canvas/85 px-4 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-canvas/85 px-3 py-4 backdrop-blur-md sm:px-4">
       <div
         role="status"
         aria-live="polite"
-        className="animate-fade-up w-full max-w-md rounded-3xl border border-line-strong bg-surface p-6 shadow-[0_40px_100px_-30px_rgba(22,17,15,0.45)] sm:p-7"
+        className="animate-fade-up max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-line-strong bg-surface p-5 shadow-[0_40px_100px_-30px_rgba(22,17,15,0.45)] sm:p-7"
       >
         <div className="flex items-center gap-3.5">
           <span className="bg-brand-gradient relative grid h-11 w-11 place-items-center rounded-2xl">

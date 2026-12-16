@@ -23,7 +23,7 @@ export default function QuestionCard({ domId, index, question, intention, answer
           <span className="mt-0.5 shrink-0 rounded-full border border-brand/20 bg-brand/[0.08] px-2 py-0.5 text-[10px] font-bold text-brand-soft">
             Q{index + 1}
           </span>
-          <span className="flex-1 text-[13px] font-medium leading-relaxed text-ink">{question}</span>
+          <span className="flex-1 text-[13px] font-medium leading-relaxed break-words text-ink">{question}</span>
           <svg
             viewBox="0 0 20 20"
             className={cn('mt-0.5 h-4 w-4 shrink-0 text-faint transition-transform duration-200', open && 'rotate-180')}
@@ -65,7 +65,7 @@ export default function QuestionCard({ domId, index, question, intention, answer
               </p>
               <CopyButton value={answer} />
             </div>
-            <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-muted">{answer}</p>
+            <p className="whitespace-pre-line text-[12.5px] leading-relaxed break-words text-muted">{answer}</p>
           </div>
         </div>
       )}

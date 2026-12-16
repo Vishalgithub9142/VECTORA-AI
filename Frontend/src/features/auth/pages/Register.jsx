@@ -106,6 +106,9 @@ const Register = () => {
             id="username"
             label="Username"
             autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="vishal_dev"
             value={form.username}
             onChange={update('username')}
@@ -118,6 +121,9 @@ const Register = () => {
             label="Email"
             type="email"
             autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="you@company.com"
             value={form.email}
             onChange={update('email')}

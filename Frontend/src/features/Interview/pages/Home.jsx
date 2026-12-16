@@ -26,12 +26,12 @@ const SparkIcon = (props) => (
 
 const FormStep = ({ number, title, badge, description, children }) => (
   <section className="flex flex-col gap-3">
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-2.5 sm:gap-3">
       <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-brand/20 bg-brand/[0.07] text-[11px] font-bold text-brand-soft">
         {number}
       </span>
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h3 className="text-sm font-semibold text-ink">{title}</h3>
           {badge}
         </div>
@@ -135,16 +135,16 @@ const Home = () => {
               <span className="bg-brand-gradient h-1.5 w-1.5 rounded-full" />
               Interview studio
             </p>
-            <h1 className="mt-3 text-[28px] font-bold leading-[1.12] tracking-tight text-ink sm:text-[38px]">
+            <h1 className="mt-3 text-[26px] font-bold leading-[1.15] tracking-tight text-ink sm:text-[38px]">
               Hi {firstName}, let&apos;s build your <span className="text-gradient">next strategy</span>
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted sm:mt-3">
               Give the AI a job description and your resume. You&apos;ll get questions, a skill-gap report and a
               preparation plan tailored to the role.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs text-muted shadow-[0_1px_2px_rgba(22,17,15,0.04)]">
+          <div className="flex items-center gap-2 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[11px] text-muted shadow-[0_1px_2px_rgba(22,17,15,0.04)] sm:px-3.5 sm:text-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-success shadow-[0_0_0_3px_rgba(21,128,61,0.12)]" />
             AI engine ready · ~30s per plan
           </div>
@@ -154,22 +154,22 @@ const Home = () => {
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ── New strategy form ── */}
         <form ref={formRef} onSubmit={handleSubmit} noValidate className="card animate-fade-up overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-xl border border-brand/20 bg-brand/[0.07] text-brand-soft">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-brand/20 bg-brand/[0.07] text-brand-soft">
                 <SparkIcon className="h-4 w-4" />
               </span>
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-ink">New strategy</h2>
                 <p className="text-[11px] text-faint">Three quick inputs — that&apos;s all it takes.</p>
               </div>
             </div>
-            <Badge tone="brand" className="hidden sm:inline-flex">
+            <Badge tone="brand" className="max-sm:hidden">
               Free
             </Badge>
           </div>
 
-          <div className="flex flex-col gap-7 p-5 sm:p-6">
+          <div className="flex flex-col gap-6 p-4 sm:gap-7 sm:p-6">
             <FormStep
               number="1"
               title="The role you're targeting"
@@ -189,6 +189,7 @@ const Home = () => {
                 maxLength={MAX_JOB_DESCRIPTION}
                 counter
                 rows={7}
+                className="max-sm:h-44"
                 disabled={generating}
               />
             </FormStep>
@@ -232,7 +233,7 @@ const Home = () => {
             </FormStep>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-line bg-surface-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-3 border-t border-line bg-surface-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p className="text-[11px] leading-relaxed text-faint">
               Your resume is used only to generate this report and stays tied to your account.
             </p>
@@ -244,7 +245,7 @@ const Home = () => {
 
         {/* ── Sidebar ── */}
         <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          <div className="card p-5">
+          <div className="card p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-ink">What you&apos;ll get</h2>
             <ul className="mt-4 flex flex-col gap-3.5">
               {DELIVERABLES.map((item) => (
@@ -263,7 +264,7 @@ const Home = () => {
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-brand/15 bg-linear-to-br from-accent/[0.07] via-brand/[0.05] to-ember/[0.06] p-5">
+          <div className="rounded-3xl border border-brand/15 bg-linear-to-br from-accent/[0.07] via-brand/[0.05] to-ember/[0.06] p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-ember" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <path d="M9.5 18h5M12 3v1.5M18.4 5.6l-1 1M21 12h-1.5M4.6 5.6l1 1M3 12h1.5" strokeLinecap="round" />
@@ -284,8 +285,8 @@ const Home = () => {
       </div>
 
       {/* ── Recent plans ── */}
-      <section className="mt-12">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <section className="mt-10 sm:mt-12">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-x-3 gap-y-2 sm:items-center">
           <div className="flex items-center gap-2.5">
             <h2 className="text-lg font-bold tracking-tight text-ink">Recent plans</h2>
             {!loading && reports.length > 0 && <Badge>{reports.length}</Badge>}
@@ -294,7 +295,7 @@ const Home = () => {
             <button
               type="button"
               onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-              className="text-xs font-medium text-faint transition-colors hover:text-ink"
+              className="-mr-2 rounded-full px-2 py-1.5 text-[11px] font-medium text-faint transition-colors hover:text-ink sm:text-xs"
             >
               Create a new plan ↑
             </button>

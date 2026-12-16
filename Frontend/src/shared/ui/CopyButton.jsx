@@ -57,7 +57,7 @@ export default function CopyButton({ value, label = 'Copy', className }) {
       onClick={handleCopy}
       aria-label={copied ? 'Copied' : label}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand',
+        'inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[11px] font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand sm:px-2.5 sm:py-1',
         copied && 'border-success/40 bg-success/[0.08] text-success hover:border-success/40 hover:text-success',
         className
       )}

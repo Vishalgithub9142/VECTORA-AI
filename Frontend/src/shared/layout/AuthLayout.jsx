@@ -17,8 +17,8 @@ const FEATURES = [
 
 export default function AuthLayout({ children }) {
   return (
-    <div className="bg-page-gradient min-h-screen p-3 sm:p-4 lg:p-5">
-      <div className="mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1440px] overflow-hidden rounded-[26px] bg-canvas shadow-[0_50px_120px_-50px_rgba(28,6,24,0.75)] sm:min-h-[calc(100vh-2rem)] sm:rounded-[32px] lg:min-h-[calc(100vh-2.5rem)]">
+    <div className="bg-page-gradient min-h-dvh p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-5">
+      <div className="mx-auto flex min-h-[calc(100dvh-1rem)] max-w-[1440px] overflow-hidden rounded-[22px] bg-canvas shadow-[0_50px_120px_-50px_rgba(28,6,24,0.75)] sm:min-h-[calc(100dvh-2rem)] sm:rounded-[32px] lg:min-h-[calc(100dvh-2.5rem)]">
         {/* ── Brand panel ── */}
         <aside className="relative hidden w-[54%] shrink-0 flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
           <div aria-hidden="true" className="bg-aurora absolute inset-0" />
@@ -80,10 +80,10 @@ export default function AuthLayout({ children }) {
         </aside>
 
         {/* ── Form panel ── */}
-        <main className="flex flex-1 items-center justify-center border-line bg-surface px-5 py-12 sm:px-8 lg:border-l">
+        <main className="flex flex-1 items-center justify-center border-line bg-surface px-4 py-10 sm:px-8 sm:py-12 lg:border-l">
           <div className="w-full max-w-[26rem]">
-            <div className="mb-9 flex justify-center lg:hidden">
-              <Logo size={38} />
+            <div className="mb-8 flex justify-center sm:mb-9 lg:hidden">
+              <Logo size={36} />
             </div>
             {children}
           </div>

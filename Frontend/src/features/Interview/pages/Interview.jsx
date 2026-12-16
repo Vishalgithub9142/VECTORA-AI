@@ -58,7 +58,7 @@ const InterviewSkeleton = () => (
     <Skeleton className="h-3 w-24" />
     <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-4">
-        <Skeleton className="h-[58px] w-[58px] rounded-full" />
+        <Skeleton className="h-[52px] w-[52px] rounded-full" />
         <div className="space-y-2">
           <Skeleton className="h-6 w-56 sm:w-80" />
           <Skeleton className="h-3 w-40" />
@@ -70,9 +70,9 @@ const InterviewSkeleton = () => (
     <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="card overflow-hidden">
         <div className="flex gap-2 border-b border-line px-3 py-2.5">
-          <Skeleton className="h-9 w-28" />
-          <Skeleton className="h-9 w-28" />
-          <Skeleton className="h-9 w-24" />
+          <Skeleton className="h-9 w-20 sm:w-28" />
+          <Skeleton className="h-9 w-20 sm:w-28" />
+          <Skeleton className="h-9 w-16 sm:w-24" />
         </div>
         <div className="space-y-3 p-4">
           {[0, 1, 2, 3].map((item) => (
@@ -183,7 +183,7 @@ const Interview = () => {
     <AppShell>
       <Link
         to="/home"
-        className="inline-flex items-center gap-1.5 rounded-full text-xs font-medium text-muted transition-colors hover:text-ink"
+        className="-ml-1 inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
       >
         <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M11 5 6 10l5 5M6 10h9" strokeLinecap="round" strokeLinejoin="round" />
@@ -191,15 +191,15 @@ const Interview = () => {
         All plans
       </Link>
 
-      <header className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+      <header className="mt-3 flex flex-col gap-4 sm:mt-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
         <div className="min-w-0">
-          <div className="flex items-start gap-4">
-            <ScoreRing score={score} size={58} stroke={5} className="shrink-0" />
+          <div className="flex items-start gap-3 sm:gap-4">
+            <ScoreRing score={score} size={52} stroke={5} className="shrink-0" />
             <div className="min-w-0">
-              <h1 className="text-xl font-bold leading-snug tracking-tight text-ink sm:text-2xl">
+              <h1 className="text-[17px] font-bold leading-snug tracking-tight break-words text-ink sm:text-2xl">
                 {report.title || 'Interview strategy'}
               </h1>
-              <p className="mt-1 text-xs text-muted" title={formatDate(report.createdAt)}>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted sm:text-xs" title={formatDate(report.createdAt)}>
                 {report.createdAt
                   ? `Generated ${formatRelativeDate(report.createdAt)} · ${formatDate(report.createdAt)}`
                   : 'Generated just now'}
@@ -228,7 +228,7 @@ const Interview = () => {
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ── Questions / roadmap ── */}
         <div className="card overflow-hidden">
-          <div role="tablist" aria-label="Interview strategy sections" className="flex gap-1 overflow-x-auto border-b border-line px-2">
+          <div role="tablist" aria-label="Interview strategy sections" className="scrollbar-none flex gap-1 overflow-x-auto border-b border-line px-1.5 sm:px-2">
             {TABS.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id
 
@@ -244,7 +244,7 @@ const Interview = () => {
                   onClick={() => setActiveTab(id)}
                   onKeyDown={onTabKeyDown}
                   className={cn(
-                    'relative flex items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 py-3 text-[13px] font-medium transition-colors sm:gap-2 sm:px-3',
+                    'relative flex flex-1 snap-start items-center justify-center gap-2 whitespace-nowrap border-b-2 px-1.5 py-3 text-[13px] font-medium transition-colors sm:flex-none sm:justify-start sm:px-3',
                     active ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'
                   )}
                 >
@@ -252,7 +252,7 @@ const Interview = () => {
                   {label}
                   <span
                     className={cn(
-                      'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+                      'hidden rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums sm:inline',
                       active ? 'bg-brand/[0.12] text-brand-soft' : 'bg-ink/[0.05] text-faint'
                     )}
                   >
@@ -271,7 +271,7 @@ const Interview = () => {
           >
             {activeTab !== 'roadmap' ? (
               <>
-                <div className="mb-3.5 flex items-center justify-between gap-3">
+                <div className="mb-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                   <p className="text-[11px] text-faint">
                     {activeQuestions.length} question{activeQuestions.length === 1 ? '' : 's'} · tap to reveal the intent and model answer
                   </p>
@@ -279,7 +279,7 @@ const Interview = () => {
                     <button
                       type="button"
                       onClick={toggleAll}
-                      className="shrink-0 text-[11px] font-medium text-faint transition-colors hover:text-ink"
+                      className="-my-1 ml-auto shrink-0 rounded-full px-2 py-1 text-[11px] font-medium text-muted underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink hover:decoration-brand/50 sm:no-underline"
                     >
                       {allOpen ? 'Collapse all' : 'Expand all'}
                     </button>
@@ -337,7 +337,7 @@ const Interview = () => {
 
         {/* ── Sidebar ── */}
         <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          <div className="card p-5">
+          <div className="card p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-ink">Skill gaps</h2>
               <span className="rounded-full bg-ink/[0.05] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-faint">
@@ -348,7 +348,7 @@ const Interview = () => {
             <SkillGapList gaps={gaps} />
           </div>
 
-          <div className="rounded-3xl border border-brand/20 bg-linear-to-br from-accent/[0.07] via-brand/[0.06] to-ember/[0.07] p-5">
+          <div className="rounded-3xl border border-brand/20 bg-linear-to-br from-accent/[0.07] via-brand/[0.06] to-ember/[0.07] p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-ink">Next step</h2>
             <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
               Generate a resume rewritten for this role — ATS-friendly and ready to send.

@@ -40,3 +40,6 @@ src/
 - Styling uses Tailwind utilities plus the tokens in `index.css`. Prefer the shared UI primitives
   over ad-hoc markup.
 - User feedback uses the toast system (`useToast`) rather than `alert()`.
+- Layouts are phone-first: test at 320 px width. Use `dvh` (not `vh`/`min-h-screen`) for full-height
+  frames, 16 px form controls on mobile (so iOS does not zoom on focus), horizontal scrollers
+  (`.scrollbar-none`) for tab bars, and `safe-area` padding for fixed/floating elements.
